@@ -8,8 +8,8 @@ import {
 } from '../src/analytics.mjs';
 import { LEAGUES } from '../src/leagues.mjs';
 
-test('LEAGUES covers all 10 requested competitions', () => {
-  assert.equal(LEAGUES.length, 10);
+test('LEAGUES covers all domestic leagues, second divisions, cups, UEFA, and national team competitions', () => {
+  assert.equal(LEAGUES.length, 36);
   const ids = new Set(LEAGUES.map((l) => l.id));
   for (const required of [
     'premier-league',
@@ -19,9 +19,35 @@ test('LEAGUES covers all 10 requested competitions', () => {
     'ligue-1',
     'liga-portugal',
     'eredivisie',
+    'jupiler-pro-league',
+    'austrian-bundesliga',
+    'saudi-pro-league',
+    'championship',
+    'liga-portugal-2',
     'champions-league',
     'europa-league',
     'conference-league',
+    'fa-cup',
+    'efl-cup',
+    'copa-del-rey',
+    'dfb-pokal',
+    'coppa-italia',
+    'coupe-de-france',
+    'taca-de-portugal',
+    'taca-da-liga',
+    'knvb-beker',
+    'belgian-cup',
+    'ofb-cup',
+    'saudi-king-cup',
+    'world-cup',
+    'euro',
+    'uefa-nations-league',
+    'copa-america',
+    'afcon',
+    'asian-cup',
+    'gold-cup',
+    'concacaf-nations-league',
+    'ofc-nations-cup',
   ]) {
     assert.ok(ids.has(required), `Missing league ${required}`);
   }

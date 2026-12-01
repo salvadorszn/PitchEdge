@@ -10,13 +10,15 @@ const I18N = {
     refreshTitle: 'Atualizar dados do Flashscore',
     builderTitle: 'Construtor de Aposta Múltipla',
     builderSub: 'Escolha o número de jogos (2 a 20), o nível de risco e o período dos próximos jogos.',
-    leagueLabel: 'Competição',
-    allLeagues: 'Todas as 10 Ligas',
+    leagueLabel: 'Competição (próximos 7 dias)',
+    allLeagues: 'Todas as Competições ({count})',
+    allLeaguesStatic: 'Todas as Competições',
     selectAllLeagues: 'Selecionar Todas',
     clearLeagues: 'Limpar',
     onlyLeague: 'Só',
-    leaguesSelectedCount: '{count} ligas selecionadas',
-    pickAtLeastOneLeague: 'Selecione pelo menos 1 liga...',
+    leaguesSelectedCount: '{count} competições selecionadas',
+    pickAtLeastOneLeague: 'Selecione pelo menos 1 competição...',
+    noActiveLeagues7d: 'Sem competições ativas nos próximos 7 dias.',
     countLabel: 'Quantidade de Jogos',
     daysLabel: 'Jogos nos Próximos Dias',
     day0: 'Hoje',
@@ -48,7 +50,7 @@ const I18N = {
     statCombinedProb: 'Prob. Combinada',
     statAvgProb: 'Média / Jogo',
     statAvgXg: 'xG Médio',
-    fewerGamesNotice: 'Apenas {actual} jogo(s) disponíveis neste período (pediu {requested}). Aumente os dias para +1/+7 dias ou selecione "Todas as 10 Ligas".',
+    fewerGamesNotice: 'Apenas {actual} jogo(s) disponíveis neste período (pediu {requested}). Aumente os dias para +1/+7 dias ou selecione "Todas as Competições".',
     noFixturesInWindow: 'Sem jogos agendados para este período. Experimente selecionar +1 a +7 dias.',
     swapBtn: '↻ Trocar',
     confidenceLabel: 'Confiança',
@@ -126,13 +128,15 @@ const I18N = {
     refreshTitle: 'Refresh Flashscore fixtures',
     builderTitle: 'Multi-Bet Accumulator Builder',
     builderSub: 'Choose how many matches (2 to 20), your risk level, and the day window.',
-    leagueLabel: 'Competition',
-    allLeagues: 'All 10 Leagues',
+    leagueLabel: 'Competition (next 7 days)',
+    allLeagues: 'All Competitions ({count})',
+    allLeaguesStatic: 'All Competitions',
     selectAllLeagues: 'Select All',
     clearLeagues: 'Clear',
     onlyLeague: 'Only',
-    leaguesSelectedCount: '{count} leagues selected',
-    pickAtLeastOneLeague: 'Select at least 1 league...',
+    leaguesSelectedCount: '{count} competitions selected',
+    pickAtLeastOneLeague: 'Select at least 1 competition...',
+    noActiveLeagues7d: 'No active competitions in the next 7 days.',
     countLabel: 'Number of Matches',
     daysLabel: 'Upcoming Day Window',
     day0: 'Today',
@@ -164,7 +168,7 @@ const I18N = {
     statCombinedProb: 'Combined Prob',
     statAvgProb: 'Avg / Match',
     statAvgXg: 'Avg xG',
-    fewerGamesNotice: 'Only {actual} match(es) available in this window (requested {requested}). Expand to +1/+7 days or select "All 10 Leagues".',
+    fewerGamesNotice: 'Only {actual} match(es) available in this window (requested {requested}). Expand to +1/+7 days or select "All Competitions".',
     noFixturesInWindow: 'No scheduled matches in this window. Try expanding to +1 to +7 days.',
     swapBtn: '↻ Swap',
     confidenceLabel: 'Confidence',
@@ -234,15 +238,39 @@ const I18N = {
 };
 
 const LEAGUE_NAMES_PT = {
+  championship: 'Championship (2ª Div. Inglesa)',
+  'saudi-pro-league': 'Liga Saudita (1ª Div.)',
+  'jupiler-pro-league': 'Liga Belga (1ª Div.)',
+  'austrian-bundesliga': 'Bundesliga Austríaca',
   'champions-league': 'Liga dos Campeões UEFA',
   'europa-league': 'Liga Europa UEFA',
   'conference-league': 'Liga Conferência UEFA',
+  'fa-cup': 'Taça de Inglaterra (FA Cup)',
+  'efl-cup': 'Taça da Liga Inglesa',
+  'copa-del-rey': 'Taça do Rei',
+  'dfb-pokal': 'Taça da Alemanha',
+  'coppa-italia': 'Taça de Itália',
+  'coupe-de-france': 'Taça de França',
+  'knvb-beker': 'Taça dos Países Baixos',
+  'belgian-cup': 'Taça da Bélgica',
+  'ofb-cup': 'Taça da Áustria',
+  'saudi-king-cup': 'Taça do Rei Saudita',
+  'world-cup': 'Mundial FIFA',
+  euro: 'Euro UEFA',
+  'uefa-nations-league': 'Liga das Nações UEFA',
+  afcon: 'Taça das Nações Africanas',
+  'asian-cup': 'Taça Asiática AFC',
+  'gold-cup': 'Gold Cup CONCACAF',
+  'concacaf-nations-league': 'Liga das Nações CONCACAF',
+  'ofc-nations-cup': 'Taça das Nações OFC',
 };
 
 const state = {
   lang: 'pt',
-  leagues: [],
-  selectedLeagues: new Set(), // populated with all league IDs on init
+  allLeagues: [],
+  leagues: [], // active competitions with matches in next 7 days
+  selectedLeagues: new Set(),
+  hasInitializedLeagues: false,
   dropdownOpen: false,
   days: '2',
   count: 5,
@@ -277,6 +305,10 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function findLeague(id) {
+  return state.allLeagues.find((l) => l.id === id) || state.leagues.find((l) => l.id === id);
 }
 
 function getLeagueDisplayName(league) {
@@ -456,15 +488,17 @@ function renderLeagueOptions() {
 
   const total = state.leagues.length;
   const selCount = state.selectedLeagues.size;
-  if (total === 0 || selCount === total) {
-    labelEl.textContent = `🌍 ${t('allLeagues')}`;
+  if (total === 0) {
+    labelEl.textContent = `🌍 ${t('allLeaguesStatic')}`;
+  } else if (selCount === total) {
+    labelEl.textContent = `🌍 ${t('allLeagues', { count: total })}`;
   } else if (selCount === 0) {
     labelEl.textContent = t('pickAtLeastOneLeague');
   } else if (selCount === 1) {
     const onlyId = [...state.selectedLeagues][0];
     const l = state.leagues.find((x) => x.id === onlyId);
     labelEl.textContent = l ? `${l.flag} ${getLeagueDisplayName(l)}` : onlyId;
-  } else if (selCount <= 3) {
+  } else if (selCount <= 2) {
     const names = [...state.selectedLeagues]
       .map((id) => state.leagues.find((x) => x.id === id))
       .filter(Boolean)
@@ -482,21 +516,28 @@ function renderLeagueOptions() {
       <button type="button" class="md-action-link" data-md-select-all="1">${escapeHtml(t('selectAllLeagues'))}</button>
       <button type="button" class="md-action-link muted-link" data-md-clear="1">${escapeHtml(t('clearLeagues'))}</button>
     </div>
-    ${state.leagues
-      .map((l) => {
-        const checked = state.selectedLeagues.has(l.id);
-        return `
-          <div class="md-option" data-md-row="${l.id}">
-            <label class="md-option-left">
-              <input type="checkbox" data-md-check="${l.id}" ${checked ? 'checked' : ''} />
-              <span>${l.flag}</span>
-              <span>${escapeHtml(getLeagueDisplayName(l))}</span>
-            </label>
-            <button type="button" class="md-only-btn" data-md-only="${l.id}">${escapeHtml(t('onlyLeague'))}</button>
-          </div>
-        `;
-      })
-      .join('')}
+    ${
+      total === 0
+        ? `<div class="empty-hint" style="padding:10px;">${escapeHtml(t('noActiveLeagues7d'))}</div>`
+        : state.leagues
+            .map((l) => {
+              const checked = state.selectedLeagues.has(l.id);
+              return `
+                <div class="md-option" data-md-row="${l.id}">
+                  <label class="md-option-left">
+                    <input type="checkbox" data-md-check="${l.id}" ${checked ? 'checked' : ''} />
+                    <span>${l.flag}</span>
+                    <span>${escapeHtml(getLeagueDisplayName(l))}</span>
+                  </label>
+                  <div class="md-option-right">
+                    ${l.count7d ? `<span class="md-count-pill">${l.count7d}</span>` : ''}
+                    <button type="button" class="md-only-btn" data-md-only="${l.id}">${escapeHtml(t('onlyLeague'))}</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')
+    }
   `;
 }
 
@@ -584,7 +625,7 @@ function renderAccumulator() {
     <div class="acca-list">
       ${acca.picks
         .map((pick, idx) => {
-          const leagueObj = state.leagues.find((l) => l.id === pick.leagueId);
+          const leagueObj = findLeague(pick.leagueId);
           const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : pick.leagueName;
           const selText = translateSelection(pick.key, pick, pick.label);
           return `
@@ -648,7 +689,7 @@ function renderFixtures() {
   const q = state.search.trim().toLowerCase();
   const list = state.fixtures.filter((fx) => {
     if (!q) return true;
-    const leagueObj = state.leagues.find((l) => l.id === fx.leagueId);
+    const leagueObj = findLeague(fx.leagueId);
     const hay = `${fx.home.name} ${fx.away.name} ${fx.leagueName} ${getLeagueDisplayName(leagueObj)}`.toLowerCase();
     return hay.includes(q);
   });
@@ -660,7 +701,7 @@ function renderFixtures() {
 
   container.innerHTML = list
     .map((fx) => {
-      const leagueObj = state.leagues.find((l) => l.id === fx.leagueId);
+      const leagueObj = findLeague(fx.leagueId);
       const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
       const p = fx.prediction.probs;
       return `
@@ -735,6 +776,26 @@ async function generateAccumulator(forceRefresh = false) {
     } else {
       state.accumulator = data.accumulator;
       state.fixtures = data.fixtures || [];
+    }
+
+    if (Array.isArray(data.activeLeagues)) {
+      const wasAll =
+        !state.hasInitializedLeagues ||
+        state.selectedLeagues.size === state.leagues.length;
+      state.leagues = data.activeLeagues;
+      if (wasAll) {
+        state.selectedLeagues = new Set(state.leagues.map((l) => l.id));
+      } else {
+        const validIds = new Set(state.leagues.map((l) => l.id));
+        state.selectedLeagues = new Set(
+          [...state.selectedLeagues].filter((id) => validIds.has(id)),
+        );
+        if (state.selectedLeagues.size === 0) {
+          state.selectedLeagues = new Set(state.leagues.map((l) => l.id));
+        }
+      }
+      state.hasInitializedLeagues = true;
+      renderLeagueOptions();
     }
 
     state.loading = false;
@@ -1137,7 +1198,7 @@ function renderMatchPage() {
     return;
   }
 
-  const leagueObj = state.leagues.find((l) => l.id === fx.leagueId);
+  const leagueObj = findLeague(fx.leagueId);
   const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
   const pred = fx.prediction;
   const homeRank = pred.homeSummary?.rank;
@@ -1515,8 +1576,7 @@ async function init() {
   applyStaticTranslations();
 
   const data = await fetchJson('/api/leagues');
-  state.leagues = data.leagues || [];
-  state.selectedLeagues = new Set(state.leagues.map((l) => l.id));
+  state.allLeagues = data.leagues || [];
   renderLeagueOptions();
   handleHashRoute();
   await generateAccumulator();

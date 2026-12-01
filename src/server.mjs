@@ -33,13 +33,34 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
+async function mapWithConcurrency(items, concurrency, fn) {
+  const results = new Array(items.length);
+  let index = 0;
+  async function worker() {
+    while (index < items.length) {
+      const i = index++;
+      try {
+        results[i] = { status: 'fulfilled', value: await fn(items[i]) };
+      } catch (err) {
+        results[i] = { status: 'rejected', reason: err };
+      }
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, items.length) }, () => worker()),
+  );
+  return results;
+}
+
 /**
- * Load all domestic leagues and build a global team strength pool for UEFA cross-referencing.
+ * Load all domestic leagues and build a global team strength pool for UEFA and Cup cross-referencing.
  */
 async function buildDomesticPool(forceRefresh = false) {
-  const domesticLeagues = LEAGUES.filter((l) => !l.isUefa);
-  const settled = await Promise.allSettled(
-    domesticLeagues.map((l) => fetchLeagueData(l.id, { forceRefresh })),
+  const domesticLeagues = LEAGUES.filter((l) => l.isDomesticLeague);
+  const settled = await mapWithConcurrency(
+    domesticLeagues,
+    8,
+    (l) => fetchLeagueData(l.id, { forceRefresh }),
   );
   const pool = new Map();
   const statsByLeague = new Map();
@@ -133,7 +154,8 @@ async function getFixturesWithPredictions({
   }
 
   const needsDomesticPool =
-    targetLeagues.length === LEAGUES.length || targetLeagues.some((l) => l.isUefa);
+    targetLeagues.length === LEAGUES.length ||
+    targetLeagues.some((l) => l.isUefa || l.isCup);
 
   let domesticPool = null;
   const leagueEntries = new Map();
@@ -148,8 +170,10 @@ async function getFixturesWithPredictions({
 
   const missingLeagues = targetLeagues.filter((l) => !leagueEntries.has(l.id));
   if (missingLeagues.length > 0) {
-    const settled = await Promise.allSettled(
-      missingLeagues.map((l) => fetchLeagueData(l.id, { forceRefresh })),
+    const settled = await mapWithConcurrency(
+      missingLeagues,
+      8,
+      (l) => fetchLeagueData(l.id, { forceRefresh }),
     );
     for (const item of settled) {
       if (item.status !== 'fulfilled') continue;
@@ -160,6 +184,7 @@ async function getFixturesWithPredictions({
   }
 
   const { minTs, maxTs } = getWindowBounds(days);
+  const { minTs: min7d, maxTs: max7d } = getWindowBounds(7);
   const allFixtures = [];
   const errors = [];
 
@@ -176,7 +201,7 @@ async function getFixturesWithPredictions({
       const prediction = predictFixture(
         fixture,
         stats,
-        league.isUefa ? domesticPool : null,
+        league.isUefa || league.isCup ? domesticPool : null,
       );
       allFixtures.push({
         ...fixture,
@@ -218,10 +243,27 @@ async function getFixturesWithPredictions({
     leagueMeta = built.leagueMeta;
   }
 
+  // Compute competitions that have >= 1 match in the next 7 days when all leagues were inspected
+  let activeLeagues = null;
+  if (!leagueId || leagueId === 'all') {
+    activeLeagues = [];
+    for (const league of LEAGUES) {
+      const entry = leagueEntries.get(league.id);
+      if (!entry) continue;
+      const count7d = entry.data.fixtures.filter(
+        (f) => f.kickoffTs >= min7d && f.kickoffTs <= max7d,
+      ).length;
+      if (count7d > 0) {
+        activeLeagues.push({ ...league, count7d });
+      }
+    }
+  }
+
   return {
     fixtures: allFixtures,
     standings,
     leagueMeta,
+    activeLeagues,
     errors,
     fetchedAt: Date.now(),
   };
@@ -281,6 +323,7 @@ async function handleApi(req, res, urlObj) {
     return sendJson(res, 200, {
       accumulator,
       fixtures: result.fixtures,
+      activeLeagues: result.activeLeagues,
       errors: result.errors,
       fetchedAt: result.fetchedAt,
     });
@@ -306,7 +349,8 @@ async function handleApi(req, res, urlObj) {
       leagueMeta = result.leagueMeta;
       matchedFixture = result.fixtures.find((f) => f.eventId === eventId) || null;
 
-      if (matchedFixture && LEAGUE_BY_ID.get(leagueId)?.isUefa) {
+      const leagueInfo = LEAGUE_BY_ID.get(leagueId);
+      if (matchedFixture && (leagueInfo?.isUefa || leagueInfo?.isCup)) {
         const { statsByLeague } = await buildDomesticPool(forceRefresh);
         const seenLeagues = new Set();
         for (const [, entry] of statsByLeague.entries()) {
