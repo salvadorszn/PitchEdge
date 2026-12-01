@@ -431,170 +431,229 @@ export function predictFixture(fixture, leagueStats, domesticTeamPool = null) {
   };
 }
 
-function evaluateCandidate({
-  key,
-  market,
-  label,
-  modelProb,
-  quote,
-}) {
-  if (!quote || !quote.bestOdds || quote.bestOdds <= 1.01) return null;
-  const bestOdds = quote.bestOdds;
-  const impliedProb = 1 / bestOdds;
-  const marketFairProb = quote.marketFairProb ?? impliedProb;
+export const RISK_PROFILES = {
+  low: {
+    id: 'low',
+    minProb: 0.72,
+    maxProb: 0.95,
+    targetProb: 0.82,
+    allowedKeys: ['dc:1X', 'dc:X2', 'ou:over15', 'ou:under35', 'dnb:1', 'dnb:2', '1x2:1', '1x2:2'],
+  },
+  medium: {
+    id: 'medium',
+    minProb: 0.56,
+    maxProb: 0.72,
+    targetProb: 0.64,
+    allowedKeys: ['1x2:1', '1x2:2', 'ou:over25', 'ou:under25', 'btts:yes', 'btts:no', 'dnb:1', 'dnb:2', 'dc:1X', 'dc:X2'],
+  },
+  high: {
+    id: 'high',
+    minProb: 0.40,
+    maxProb: 0.56,
+    targetProb: 0.48,
+    allowedKeys: ['1x2:1', '1x2:2', 'ou:over25', 'ou:under25', 'btts:yes', 'btts:no', 'dnb:1', 'dnb:2', '1x2:X'],
+  },
+  very_high: {
+    id: 'very_high',
+    minProb: 0.20,
+    maxProb: 0.40,
+    targetProb: 0.30,
+    allowedKeys: ['1x2:X', '1x2:1', '1x2:2', 'ou:over35', 'btts:yes', 'btts:no'],
+  },
+};
 
-  // Blend pure statistical Dixon-Coles probability with de-vigged market consensus
-  // (50/50 Bayesian market-anchored prior) to account for squad talent & injuries
-  // while still surfacing genuine statistical form/goal divergences.
-  const calibratedProb = quote.marketFairProb
-    ? 0.5 * modelProb + 0.5 * marketFairProb
-    : modelProb;
+function buildPickCandidates(fixture) {
+  const p = fixture.prediction?.probs;
+  if (!p) return [];
 
-  const evPct = (calibratedProb * bestOdds - 1) * 100;
-  const fairOdds = Number((1 / Math.max(0.02, calibratedProb)).toFixed(2));
-  const edgeVsMarketPct = (modelProb - marketFairProb) * 100;
+  return [
+    { key: '1x2:1', market: '1X2', label: `${fixture.home.name} Win`, prob: p['1'] },
+    { key: '1x2:X', market: '1X2', label: 'Draw', prob: p.X },
+    { key: '1x2:2', market: '1X2', label: `${fixture.away.name} Win`, prob: p['2'] },
+    { key: 'dc:1X', market: 'Double Chance', label: `${fixture.home.shortName} or Draw (1X)`, prob: p['1X'] },
+    { key: 'dc:X2', market: 'Double Chance', label: `Draw or ${fixture.away.shortName} (X2)`, prob: p.X2 },
+    { key: 'dnb:1', market: 'Draw No Bet', label: `${fixture.home.name} DNB`, prob: p.dnb1 },
+    { key: 'dnb:2', market: 'Draw No Bet', label: `${fixture.away.name} DNB`, prob: p.dnb2 },
+    { key: 'ou:over15', market: 'Over/Under', label: 'Over 1.5 Goals', prob: p.over15 },
+    { key: 'ou:over25', market: 'Over/Under', label: 'Over 2.5 Goals', prob: p.over25 },
+    { key: 'ou:under25', market: 'Over/Under', label: 'Under 2.5 Goals', prob: p.under25 },
+    { key: 'ou:over35', market: 'Over/Under', label: 'Over 3.5 Goals', prob: p.over35 },
+    { key: 'ou:under35', market: 'Over/Under', label: 'Under 3.5 Goals', prob: p.under35 },
+    { key: 'btts:yes', market: 'BTTS', label: 'BTTS - Yes', prob: p.bttsYes },
+    { key: 'btts:no', market: 'BTTS', label: 'BTTS - No', prob: p.bttsNo },
+  ].filter((c) => Number.isFinite(c.prob) && c.prob > 0);
+}
 
-  // Quarter-Kelly stake percentage (capped at 5% of bankroll)
-  const rawKelly =
-    evPct > 0
-      ? ((calibratedProb * bestOdds - 1) / (bestOdds - 1)) * 0.25 * 100
-      : 0;
-  const kellyPct = Number(Math.min(5, Math.max(0, rawKelly)).toFixed(2));
+function buildStatisticalReasons(fixture) {
+  const pred = fixture.prediction;
+  const reasons = [];
+  if (!pred) return reasons;
+
+  reasons.push({
+    type: 'xg',
+    xgHome: pred.xgHome,
+    xgAway: pred.xgAway,
+  });
+
+  const hSum = pred.homeSummary;
+  const aSum = pred.awaySummary;
+  if (hSum?.home?.played >= 3 && hSum.home.ppg >= 1.8) {
+    reasons.push({
+      type: 'ppg',
+      side: 'home',
+      teamShort: fixture.home.shortName,
+      ppg: hSum.home.ppg,
+    });
+  }
+  if (aSum?.away?.played >= 3 && aSum.away.ppg >= 1.6) {
+    reasons.push({
+      type: 'ppg',
+      side: 'away',
+      teamShort: fixture.away.shortName,
+      ppg: aSum.away.ppg,
+    });
+  }
+  if (hSum?.overall?.played >= 3 && aSum?.overall?.played >= 3) {
+    const avgOver25 = Math.round((hSum.overall.over25Pct + aSum.overall.over25Pct) / 2);
+    const avgBtts = Math.round((hSum.overall.bttsPct + aSum.overall.bttsPct) / 2);
+    if (avgOver25 >= 58) {
+      reasons.push({ type: 'over25', pct: avgOver25 });
+    } else if (avgBtts >= 58) {
+      reasons.push({ type: 'btts', pct: avgBtts });
+    }
+  }
+
+  return reasons.slice(0, 3);
+}
+
+/**
+ * Score and pick the best statistical market for one fixture under a target risk profile.
+ */
+export function getFixturePickForRisk(fixture, risk = 'medium', variantOffset = 0) {
+  const profile = RISK_PROFILES[risk] || RISK_PROFILES.medium;
+  const allowed = new Set(profile.allowedKeys);
+  const allCandidates = buildPickCandidates(fixture);
+  const pool = allCandidates.filter((c) => allowed.has(c.key));
+  const candidates = pool.length > 0 ? pool : allCandidates;
+  if (candidates.length === 0) return null;
+
+  const qualityBonus =
+    fixture.prediction?.sampleQuality === 'high'
+      ? 0.14
+      : fixture.prediction?.sampleQuality === 'domestic-blended'
+        ? 0.08
+        : 0;
+
+  const scored = candidates
+    .map((c) => {
+      const inRange = c.prob >= profile.minProb && c.prob <= profile.maxProb;
+      const dist = Math.abs(c.prob - profile.targetProb);
+      const rangeBonus = inRange ? 0.45 : -Math.min(0.45, dist * 1.4);
+      // For low risk, higher probability inside range is slightly preferred
+      const safeTilt = risk === 'low' ? (c.prob - 0.7) * 0.2 : 0;
+      const score = rangeBonus - dist + qualityBonus + safeTilt;
+      return { ...c, score, inRange };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  // If variantOffset > 0, allow rotating among close top candidates (within 0.12 score)
+  let chosen = scored[0];
+  if (variantOffset > 0) {
+    const close = scored.filter((c) => scored[0].score - c.score <= 0.12);
+    chosen = close[variantOffset % close.length];
+  }
 
   return {
-    key,
-    market,
-    label,
-    modelProb: Number((calibratedProb * 100).toFixed(1)),
-    rawModelProb: Number((modelProb * 100).toFixed(1)),
-    impliedProb: Number((impliedProb * 100).toFixed(1)),
-    marketFairProb: Number((marketFairProb * 100).toFixed(1)),
-    fairOdds,
-    bestOdds,
-    bestBookmaker: quote.bestBookmaker,
-    avgOdds: quote.avgOdds,
-    movePct: quote.movePct || 0,
-    evPct: Number(evPct.toFixed(1)),
-    edgeVsMarketPct: Number(edgeVsMarketPct.toFixed(1)),
-    kellyPct,
+    eventId: fixture.eventId,
+    leagueId: fixture.leagueId,
+    leagueName: fixture.leagueName,
+    leagueShort: fixture.leagueShort,
+    leagueFlag: fixture.leagueFlag,
+    country: fixture.country,
+    round: fixture.round || fixture.stage || '',
+    kickoffTs: fixture.kickoffTs,
+    kickoffIso: fixture.kickoffIso,
+    home: fixture.home,
+    away: fixture.away,
+    key: chosen.key,
+    market: chosen.market,
+    label: chosen.label,
+    prob: chosen.prob,
+    probPct: Number((chosen.prob * 100).toFixed(1)),
+    inIdealRange: chosen.inRange,
+    score: Number(chosen.score.toFixed(4)),
+    xgHome: fixture.prediction.xgHome,
+    xgAway: fixture.prediction.xgAway,
+    xgTotal: fixture.prediction.xgTotal,
+    sampleQuality: fixture.prediction.sampleQuality,
+    reasons: buildStatisticalReasons(fixture),
   };
 }
 
 /**
- * Evaluate all betting markets for a fixture against Flashscore odds.
+ * Build a multi-match accumulator of `count` (2..20) legs matching a statistical risk profile.
  */
-export function evaluateFixtureValue(fixture, prediction, odds) {
-  const candidates = [];
-  const signals = [];
+export function buildMultiAccumulator(
+  fixtures,
+  {
+    count = 5,
+    risk = 'medium',
+    excludeEventIds = [],
+    seedOffset = 0,
+  } = {},
+) {
+  const targetCount = Math.min(20, Math.max(2, Number(count) || 5));
+  const riskId = RISK_PROFILES[risk] ? risk : 'medium';
+  const excluded = new Set(excludeEventIds);
 
-  const hStats = prediction.homeStats;
-  const aStats = prediction.awayStats;
+  const eligible = fixtures.filter(
+    (fx) => !excluded.has(fx.eventId) && fx.prediction?.probs,
+  );
 
-  if (hStats && aStats) {
-    const avgBtts = (hStats.overall.bttsPct + aStats.overall.bttsPct) / 2;
-    const avgOver25 = (hStats.overall.over25Pct + aStats.overall.over25Pct) / 2;
-    if (avgBtts >= 62 && hStats.overall.played >= 4 && aStats.overall.played >= 4) {
-      signals.push({
-        type: 'btts',
-        pct: Math.round(avgBtts),
-        label: `BTTS Hit Rate ${Math.round(avgBtts)}%`,
-      });
-    }
-    if (avgOver25 >= 62 && hStats.overall.played >= 4 && aStats.overall.played >= 4) {
-      signals.push({
-        type: 'goals',
-        pct: Math.round(avgOver25),
-        label: `Over 2.5 in ${Math.round(avgOver25)}%`,
-      });
-    }
-    if (hStats.home.played >= 4 && hStats.home.ppg >= 2.2) {
-      signals.push({
-        type: 'form',
-        side: 'home',
-        teamShort: fixture.home.shortName,
-        ppg: hStats.home.ppg,
-        label: `${fixture.home.shortName} Home ${hStats.home.ppg} PPG`,
-      });
-    }
-    if (aStats.away.played >= 4 && aStats.away.ppg >= 2.0) {
-      signals.push({
-        type: 'form',
-        side: 'away',
-        teamShort: fixture.away.shortName,
-        ppg: aStats.away.ppg,
-        label: `${fixture.away.shortName} Away ${aStats.away.ppg} PPG`,
-      });
-    }
+  const ranked = eligible
+    .map((fx, idx) => {
+      const variant = seedOffset > 0 ? (seedOffset + idx) % 2 : 0;
+      return getFixturePickForRisk(fx, riskId, variant);
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score || a.kickoffTs - b.kickoffTs);
+
+  // If seedOffset > 0 and there are extra fixtures beyond targetCount, rotate window smoothly
+  let ordered = ranked;
+  if (seedOffset > 0 && ranked.length > targetCount) {
+    const shift = seedOffset % Math.min(ranked.length, Math.max(2, ranked.length - targetCount + 1));
+    ordered = [...ranked.slice(shift), ...ranked.slice(0, shift)];
   }
 
-  if (odds?.available) {
-    const m = odds.markets;
-    const p = prediction.probs;
+  const picks = ordered
+    .slice(0, targetCount)
+    .sort((a, b) => a.kickoffTs - b.kickoffTs);
 
-    const specs = [
-      ['1x2:1', '1X2', `${fixture.home.name} Win`, p['1'], m['1x2']?.['1']],
-      ['1x2:X', '1X2', 'Draw', p.X, m['1x2']?.X],
-      ['1x2:2', '1X2', `${fixture.away.name} Win`, p['2'], m['1x2']?.['2']],
-      ['ou:over25', 'Over/Under', 'Over 2.5 Goals', p.over25, m.overUnder?.['2.5']?.over],
-      ['ou:under25', 'Over/Under', 'Under 2.5 Goals', p.under25, m.overUnder?.['2.5']?.under],
-      ['ou:over15', 'Over/Under', 'Over 1.5 Goals', p.over15, m.overUnder?.['1.5']?.over],
-      ['ou:under35', 'Over/Under', 'Under 3.5 Goals', p.under35, m.overUnder?.['3.5']?.under],
-      ['ou:over35', 'Over/Under', 'Over 3.5 Goals', p.over35, m.overUnder?.['3.5']?.over],
-      ['btts:yes', 'BTTS', 'BTTS - Yes', p.bttsYes, m.btts?.yes],
-      ['btts:no', 'BTTS', 'BTTS - No', p.bttsNo, m.btts?.no],
-      ['dc:1X', 'Double Chance', `${fixture.home.shortName} or Draw (1X)`, p['1X'], m.doubleChance?.['1X']],
-      ['dc:X2', 'Double Chance', `Draw or ${fixture.away.shortName} (X2)`, p.X2, m.doubleChance?.X2],
-      ['dc:12', 'Double Chance', 'Home or Away (12)', p['12'], m.doubleChance?.['12']],
-      ['dnb:1', 'Draw No Bet', `${fixture.home.name} DNB`, p.dnb1, m.dnb?.['1']],
-      ['dnb:2', 'Draw No Bet', `${fixture.away.name} DNB`, p.dnb2, m.dnb?.['2']],
-    ];
-
-    for (const [key, market, label, modelProb, quote] of specs) {
-      const ev = evaluateCandidate({ key, market, label, modelProb, quote });
-      if (ev) candidates.push(ev);
-    }
-
-    // Detect significant odds shortening (steam moves >= 5% drop from opening)
-    const steamMoves = candidates
-      .filter((c) => c.movePct <= -4.5 && c.modelProb >= 25)
-      .sort((a, b) => a.movePct - b.movePct);
-
-    if (steamMoves.length > 0) {
-      const topSteam = steamMoves[0];
-      signals.unshift({
-        type: 'steam',
-        key: topSteam.key,
-        movePct: topSteam.movePct,
-        label: `Steam ${topSteam.label} (${topSteam.movePct}%)`,
-      });
-    }
+  let combinedProb = picks.length > 0 ? 1 : 0;
+  let sumProb = 0;
+  let sumXg = 0;
+  for (const p of picks) {
+    combinedProb *= p.prob;
+    sumProb += p.prob;
+    sumXg += p.xgTotal || 0;
   }
 
-  // Pick the best realistic value bet (prob >= 22%, odds <= 4.75, EV > 0)
-  const realistic = candidates
-    .filter((c) => c.evPct > 0 && c.modelProb >= 22 && c.bestOdds <= 4.75)
-    .sort((a, b) => b.evPct - a.evPct);
-
-  const bestValueBet = realistic[0] || null;
-  if (bestValueBet && bestValueBet.evPct >= 3) {
-    signals.unshift({
-      type: 'value',
-      key: bestValueBet.key,
-      evPct: bestValueBet.evPct,
-      label: `+${bestValueBet.evPct}% EV: ${bestValueBet.label}`,
-    });
-  }
-
-  // Also choose a model-recommended pick even if odds aren't +EV
-  const fallbackSorted = candidates
-    .slice()
-    .sort((a, b) => b.evPct - a.evPct);
+  const rawCombinedPct = combinedProb * 100;
+  const combinedWinProbPct =
+    rawCombinedPct >= 1
+      ? Number(rawCombinedPct.toFixed(1))
+      : rawCombinedPct >= 0.05
+        ? Number(rawCombinedPct.toFixed(2))
+        : Number(rawCombinedPct.toFixed(4));
 
   return {
-    candidates,
-    bestValueBet,
-    topEdgeOrClosest: fallbackSorted[0] || null,
-    signals: signals.slice(0, 4),
-    hasSteam: signals.some((s) => s.type === 'steam'),
+    requestedCount: targetCount,
+    actualCount: picks.length,
+    availableFixturesCount: eligible.length,
+    risk: riskId,
+    combinedWinProbPct,
+    avgLegProbPct: picks.length ? Number(((sumProb / picks.length) * 100).toFixed(1)) : 0,
+    avgXgTotal: picks.length ? Number((sumXg / picks.length).toFixed(2)) : 0,
+    picks,
   };
 }
