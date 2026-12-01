@@ -174,3 +174,39 @@ test('Poisson model & buildMultiAccumulator select coherent legs across risk pro
   assert.equal(excludedAcca.actualCount, 4);
   assert.ok(!excludedAcca.picks.some((p) => p.eventId === 'f1'));
 });
+
+
+test('Vercel api/index handler routes rewritten paths and sets CDN cache headers', async () => {
+  const { default: handler } = await import('../api/index.js');
+
+  const runMock = (url) =>
+    new Promise((resolve) => {
+      let statusCode = 0;
+      let headers = {};
+      let body = '';
+      const req = { url, method: 'GET', headers: { host: 'pitchedge.vercel.app' } };
+      const res = {
+        headersSent: false,
+        writeHead(s, h) {
+          statusCode = s;
+          headers = h || {};
+          this.headersSent = true;
+        },
+        end(chunk = '') {
+          body += chunk;
+          resolve({ statusCode, headers, json: JSON.parse(body) });
+        },
+      };
+      handler(req, res);
+    });
+
+  const health = await runMock('/api/index.js?__route=/api/health');
+  assert.equal(health.statusCode, 200);
+  assert.equal(health.json.ok, true);
+  assert.equal(health.headers['Cache-Control'], 'no-store');
+
+  const leagues = await runMock('/api/index.js?__route=/api/leagues');
+  assert.equal(leagues.statusCode, 200);
+  assert.equal(leagues.json.leagues.length, 36);
+  assert.ok(leagues.headers['Cache-Control'].includes('s-maxage=3600'));
+});
