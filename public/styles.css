@@ -28,6 +28,8 @@
 html, body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -304,7 +306,8 @@ html, body {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: min(335px, 90vw);
+  left: auto;
+  width: min(335px, calc(100vw - 40px));
   max-height: 380px;
   overflow-y: auto;
   z-index: 50;
@@ -447,6 +450,7 @@ html, body {
 }
 
 .control-block {
+  min-width: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1358,6 +1362,45 @@ html, body {
 }
 
 @media (max-width: 860px) {
+  .topbar-inner {
+    padding: 10px 12px;
+  }
+  .app-shell {
+    padding: 14px 12px 48px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .league-select-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+  .multi-dropdown-menu {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 60vh;
+  }
+  .md-only-btn {
+    opacity: 1;
+  }
+  .days-pills {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .days-pills button {
+    padding: 8px 4px;
+    font-size: 11px;
+  }
+  .presets-row button {
+    min-width: 0;
+    padding: 5px 4px;
+  }
+  .builder-actions .btn {
+    flex: 1;
+  }
+  .search-input {
+    width: 100%;
+  }
   .controls-grid,
   .risk-grid,
   .mp-hero-grid,
