@@ -1,0 +1,13 @@
+{
+  "name": "pitchedge-football-betting-hub",
+  "version": "1.0.0",
+  "description": "Football betting analytics, value finder, and odds comparison across Top 5 European leagues, Liga Portugal, Eredivisie, and UEFA club competitions using Flashscore fixtures and odds.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
