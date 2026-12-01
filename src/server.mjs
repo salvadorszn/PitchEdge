@@ -7,6 +7,7 @@ import {
   fetchLeagueData,
   fetchEventOdds,
   fetchOddsBatch,
+  fetchMatchH2H,
 } from './flashscore.mjs';
 import {
   buildLeagueStats,
@@ -182,24 +183,9 @@ async function getFixturesWithPredictions({
   let standings = null;
   let leagueMeta = null;
   if (leagueId !== 'all' && leagueEntries.has(leagueId)) {
-    const entry = leagueEntries.get(leagueId);
-    standings = entry.stats.standings.map((t) => ({
-      rank: t.rank,
-      id: t.id,
-      name: t.name,
-      shortName: t.shortName,
-      logo: t.logo,
-      overall: t.overall,
-      home: t.home,
-      away: t.away,
-      form: t.form.slice(0, 5),
-    }));
-    leagueMeta = {
-      ...entry.data.league,
-      matchCount: entry.stats.matchCount,
-      leagueAvgHomeGoals: entry.stats.leagueAvgHomeGoals,
-      leagueAvgAwayGoals: entry.stats.leagueAvgAwayGoals,
-    };
+    const built = buildLeagueStandingsPayload(leagueEntries.get(leagueId));
+    standings = built.standings;
+    leagueMeta = built.leagueMeta;
   }
 
   return {
@@ -214,6 +200,35 @@ async function getFixturesWithPredictions({
 /**
  * Strip internal helper properties before serializing fixtures to client.
  */
+
+function formatStandingsRows(standings) {
+  return standings.map((t) => ({
+    rank: t.rank,
+    id: t.id,
+    name: t.name,
+    shortName: t.shortName,
+    logo: t.logo,
+    overall: t.overall,
+    home: t.home,
+    away: t.away,
+    form: t.form.slice(0, 5),
+  }));
+}
+
+/**
+ * Build standings + leagueMeta payload for one league entry.
+ */
+function buildLeagueStandingsPayload(entry) {
+  return {
+    leagueMeta: {
+      ...entry.data.league,
+      matchCount: entry.stats.matchCount,
+      leagueAvgHomeGoals: entry.stats.leagueAvgHomeGoals,
+      leagueAvgAwayGoals: entry.stats.leagueAvgAwayGoals,
+    },
+    standings: formatStandingsRows(entry.stats.standings),
+  };
+}
 function sanitizeFixture(f) {
   const { _rawPrediction, ...rest } = f;
   return rest;
@@ -367,6 +382,9 @@ async function handleApi(req, res, urlObj) {
     let awayParticipantId = searchParams.get('awayParticipantId') || '';
     let matchedFixture = null;
     let prediction = null;
+    let standings = null;
+    let leagueMeta = null;
+    const domesticStandings = [];
 
     if (leagueId && LEAGUE_BY_ID.has(leagueId)) {
       const result = await getFixturesWithPredictions({
@@ -374,20 +392,38 @@ async function handleApi(req, res, urlObj) {
         days: 'all',
         forceRefresh,
       });
+      standings = result.standings;
+      leagueMeta = result.leagueMeta;
       matchedFixture = result.fixtures.find((f) => f.eventId === eventId);
       if (matchedFixture) {
         homeParticipantId = matchedFixture.home.participantId;
         awayParticipantId = matchedFixture.away.participantId;
         prediction = matchedFixture._rawPrediction;
+
+        if (LEAGUE_BY_ID.get(leagueId)?.isUefa) {
+          const { statsByLeague } = await buildDomesticPool(forceRefresh);
+          const seenLeagues = new Set();
+          for (const [, entry] of statsByLeague.entries()) {
+            const hasHome = entry.stats.teams.has(matchedFixture.home.id);
+            const hasAway = entry.stats.teams.has(matchedFixture.away.id);
+            if ((hasHome || hasAway) && !seenLeagues.has(entry.data.league.id)) {
+              seenLeagues.add(entry.data.league.id);
+              domesticStandings.push(buildLeagueStandingsPayload(entry));
+            }
+          }
+        }
       }
     }
 
-    const odds = await fetchEventOdds(
-      eventId,
-      homeParticipantId,
-      awayParticipantId,
-      { forceRefresh },
-    );
+    const [odds, h2h] = await Promise.all([
+      fetchEventOdds(
+        eventId,
+        homeParticipantId,
+        awayParticipantId,
+        { forceRefresh },
+      ),
+      fetchMatchH2H(eventId, { forceRefresh }),
+    ]);
 
     const value =
       matchedFixture && prediction
@@ -399,6 +435,10 @@ async function handleApi(req, res, urlObj) {
       odds,
       value,
       fixture: matchedFixture ? sanitizeFixture(matchedFixture) : null,
+      h2h,
+      standings,
+      leagueMeta,
+      domesticStandings,
     });
   }
 

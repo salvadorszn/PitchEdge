@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFlashscoreFeed, normalizeOddsPayload } from '../src/flashscore.mjs';
+import { parseFlashscoreFeed, normalizeOddsPayload, parseH2HFeed } from '../src/flashscore.mjs';
 import {
   buildLeagueStats,
   predictFixture,
@@ -54,19 +54,21 @@ test('parseFlashscoreFeed extracts stage, fixture, and result fields', () => {
   assert.equal(parsed[1].home.participantId, 'pH2');
 });
 
-test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accurately', () => {
+test('normalizeOddsPayload keeps only Betano and Betclic odds across markets', () => {
   const payload = {
     data: {
       findOddsByEventId: {
         settings: {
           bookmakers: [
+            { bookmaker: { id: 545, name: 'Betano.pt' } },
+            { bookmaker: { id: 447, name: 'Betclic.pt' } },
+            { bookmaker: { id: 595, name: 'Solverde.pt' } },
             { bookmaker: { id: 16, name: 'bet365' } },
-            { bookmaker: { id: 625, name: 'Unibetuk' } },
           ],
         },
         odds: [
           {
-            bookmakerId: 16,
+            bookmakerId: 545,
             bettingType: 'HOME_DRAW_AWAY',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -76,7 +78,7 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
             ],
           },
           {
-            bookmakerId: 625,
+            bookmakerId: 447,
             bettingType: 'HOME_DRAW_AWAY',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -86,7 +88,27 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
             ],
           },
           {
+            // Non-Betano/Betclic bookmaker with higher odds must be ignored
+            bookmakerId: 595,
+            bettingType: 'HOME_DRAW_AWAY',
+            bettingScope: 'FULL_TIME',
+            odds: [
+              { eventParticipantId: 'pH', value: '2.95', opening: '2.95', active: true },
+              { eventParticipantId: null, value: '3.90', opening: '3.90', active: true },
+              { eventParticipantId: 'pA', value: '4.10', opening: '4.10', active: true },
+            ],
+          },
+          {
             bookmakerId: 16,
+            bettingType: 'OVER_UNDER',
+            bettingScope: 'FULL_TIME',
+            odds: [
+              { selection: 'OVER', handicap: { value: '2.5' }, value: '2.40', opening: '2.40', active: true },
+              { selection: 'UNDER', handicap: { value: '2.5' }, value: '2.40', opening: '2.40', active: true },
+            ],
+          },
+          {
+            bookmakerId: 545,
             bettingType: 'OVER_UNDER',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -95,7 +117,7 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
             ],
           },
           {
-            bookmakerId: 16,
+            bookmakerId: 447,
             bettingType: 'BOTH_TEAMS_TO_SCORE',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -104,7 +126,7 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
             ],
           },
           {
-            bookmakerId: 16,
+            bookmakerId: 545,
             bettingType: 'DOUBLE_CHANCE',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -114,7 +136,7 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
             ],
           },
           {
-            bookmakerId: 16,
+            bookmakerId: 447,
             bettingType: 'DRAW_NO_BET',
             bettingScope: 'FULL_TIME',
             odds: [
@@ -131,7 +153,8 @@ test('normalizeOddsPayload maps 1X2, O/U, BTTS, Double Chance, and DNB accuratel
   assert.equal(norm.available, true);
   assert.equal(norm.bookmakerCount, 2);
   assert.equal(norm.markets['1x2']['1'].bestOdds, 2.2);
-  assert.equal(norm.markets['1x2']['1'].bestBookmaker, 'Unibetuk');
+  assert.equal(norm.markets['1x2']['1'].bestBookmaker, 'Betclic.pt');
+  assert.equal(norm.markets['1x2']['1'].quotes.length, 2);
   assert.ok(norm.markets['1x2']['1'].movePct < 0); // shortened from opening
   assert.equal(norm.markets.overUnder['2.5'].over.bestOdds, 1.9);
   assert.equal(norm.markets.btts.yes.bestOdds, 1.8);
@@ -194,4 +217,104 @@ test('Poisson model & value evaluator output coherent probabilities and +EV sign
   assert.ok(val.bestValueBet.evPct > 0);
   assert.ok(val.bestValueBet.kellyPct > 0 && val.bestValueBet.kellyPct <= 5);
   assert.equal(val.hasSteam, true);
+});
+
+
+test('parseH2HFeed extracts overall, venue, and head-to-head match records', () => {
+  const sample =
+    'SA÷1¬~KA÷Overall¬' +
+    '~KB÷Last matches: Alpha¬~KC÷1795878000¬KP÷m1¬KF÷Premier League¬KI÷PL¬FH÷Alpha¬FK÷Gamma¬KU÷2¬KT÷1¬WIS÷w¬KS÷home¬' +
+    '~KB÷Last matches: Beta¬~KC÷1795879000¬KP÷m2¬KF÷Premier League¬KI÷PL¬FH÷Delta¬FK÷Beta¬KU÷1¬KT÷1¬WIS÷d¬KS÷away¬' +
+    '~KB÷Head-to-head matches¬~KC÷1767031200¬KP÷m3¬KF÷Championship¬KI÷CHA¬FH÷Alpha¬FK÷Beta¬KU÷3¬KT÷0¬' +
+    '~KA÷Alpha - Home¬~KB÷Last matches: Alpha¬~KC÷1795273200¬KP÷m4¬KF÷Premier League¬KI÷PL¬FH÷Alpha¬FK÷Epsilon¬KU÷1¬KT÷0¬WIS÷w¬KS÷home¬' +
+    '~KA÷Beta - Away¬~KB÷Last matches: Beta¬~KC÷1795273300¬KP÷m5¬KF÷Premier League¬KI÷PL¬FH÷Zeta¬FK÷Beta¬KU÷2¬KT÷0¬WIS÷l¬KS÷away¬';
+
+  const parsed = parseH2HFeed(sample);
+  assert.equal(parsed.overall.homeLast.length, 1);
+  assert.equal(parsed.overall.homeLast[0].homeGoals, 2);
+  assert.equal(parsed.overall.homeLast[0].result, 'W');
+  assert.equal(parsed.overall.awayLast.length, 1);
+  assert.equal(parsed.overall.awayLast[0].result, 'D');
+  assert.equal(parsed.overall.h2h.length, 1);
+  assert.equal(parsed.overall.h2h[0].competition, 'Championship');
+  assert.equal(parsed.venue.homeLast.length, 1);
+  assert.equal(parsed.venue.awayLast.length, 1);
+});
+
+test('normalizeOddsPayload populates scopes with handicaps, HT/FT, odd/even, and correct score', () => {
+  const payload = {
+    data: {
+      findOddsByEventId: {
+        settings: {
+          bookmakers: [
+            { bookmaker: { id: 545, name: 'Betano.pt' } },
+            { bookmaker: { id: 447, name: 'Betclic.pt' } },
+          ],
+        },
+        odds: [
+          {
+            bookmakerId: 545,
+            bettingType: 'HOME_DRAW_AWAY',
+            bettingScope: 'FIRST_HALF',
+            odds: [
+              { eventParticipantId: 'pH', value: '2.75', opening: '2.70', active: true },
+              { eventParticipantId: null, value: '2.15', opening: '2.20', active: true },
+              { eventParticipantId: 'pA', value: '3.60', opening: '3.50', active: true },
+            ],
+          },
+          {
+            bookmakerId: 447,
+            bettingType: 'ASIAN_HANDICAP',
+            bettingScope: 'FULL_TIME',
+            odds: [
+              { eventParticipantId: 'pH', handicap: { value: '-0.5' }, value: '2.18', opening: '1.96', active: true },
+              { eventParticipantId: 'pA', handicap: { value: '0.5' }, value: '1.48', opening: '1.48', active: true },
+            ],
+          },
+          {
+            bookmakerId: 545,
+            bettingType: 'EUROPEAN_HANDICAP',
+            bettingScope: 'FULL_TIME',
+            odds: [
+              { eventParticipantId: 'pH', handicap: { value: '1.0' }, value: '1.40', opening: '1.38', active: true },
+              { eventParticipantId: null, handicap: { value: '1.0' }, value: '4.00', opening: '4.15', active: true },
+              { eventParticipantId: 'pA', handicap: { value: '-1.0' }, value: '5.10', opening: '5.10', active: true },
+            ],
+          },
+          {
+            bookmakerId: 447,
+            bettingType: 'HALF_FULL_TIME',
+            bettingScope: 'FULL_TIME',
+            odds: [{ winner: '1/1', value: '3.78', opening: '3.43', active: true }],
+          },
+          {
+            bookmakerId: 447,
+            bettingType: 'ODD_OR_EVEN',
+            bettingScope: 'FULL_TIME',
+            odds: [
+              { selection: 'ODD', value: '1.76', opening: '1.75', active: true },
+              { selection: 'EVEN', value: '1.64', opening: '1.65', active: true },
+            ],
+          },
+          {
+            bookmakerId: 545,
+            bettingType: 'CORRECT_SCORE',
+            bettingScope: 'FULL_TIME',
+            odds: [{ score: '1:0', value: '7.50', opening: '7.20', active: true }],
+          },
+        ],
+      },
+    },
+  };
+
+  const norm = normalizeOddsPayload(payload, 'pH', 'pA');
+  assert.equal(norm.scopes.FIRST_HALF['1x2']['1'].bestOdds, 2.75);
+  assert.equal(norm.scopes.FULL_TIME.asianHandicap['-0.5'].home.bestOdds, 2.18);
+  assert.equal(norm.scopes.FULL_TIME.asianHandicap['-0.5'].away.bestOdds, 1.48);
+  assert.equal(norm.scopes.FULL_TIME.europeanHandicap['+1']['1'].bestOdds, 1.4);
+  assert.equal(norm.scopes.FULL_TIME.europeanHandicap['+1'].X.bestOdds, 4.0);
+  assert.equal(norm.scopes.FULL_TIME.europeanHandicap['+1']['2'].bestOdds, 5.1);
+  assert.equal(norm.scopes.FULL_TIME.halfFullTime['1/1'].bestOdds, 3.78);
+  assert.equal(norm.scopes.FULL_TIME.oddEven.odd.bestOdds, 1.76);
+  assert.equal(norm.scopes.FULL_TIME.correctScore['1:0'].bestOdds, 7.5);
 });

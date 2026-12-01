@@ -19,33 +19,38 @@
         <span class="brand-icon">⚽</span>
         <div>
           <div class="brand-title">PitchEdge</div>
-          <div class="brand-sub">Flashscore Fixtures &amp; Odds Value Terminal</div>
+          <div class="brand-sub" data-i18n="brandSub">Betano.pt &amp; Betclic.pt · Flashscore Value Terminal</div>
         </div>
       </div>
       <div id="live-status" class="status-pill">
         <span class="dot"></span>
-        <span id="status-text">Connecting to Flashscore...</span>
+        <span id="status-text" data-i18n="statusConnecting">Connecting to Flashscore...</span>
       </div>
     </div>
 
     <div class="topbar-right">
-      <label class="control-inline" title="Bankroll for Quarter-Kelly stake sizing">
-        <span>Bankroll (€)</span>
+      <label class="control-inline" data-i18n-title="bankrollTitle" title="Bankroll for Quarter-Kelly stake sizing">
+        <span data-i18n="bankrollLabel">Bankroll (€)</span>
         <input id="bankroll-input" type="number" min="10" step="50" value="1000" />
       </label>
 
-      <div class="segmented" id="odds-format-toggle" title="Odds display format">
-        <button data-format="decimal" class="active">Dec</button>
-        <button data-format="fractional">Frac</button>
-        <button data-format="american">US</button>
+      <div class="segmented" id="odds-format-toggle" data-i18n-title="oddsFormatTitle" title="Odds display format">
+        <button data-format="decimal" class="active" data-i18n="fmtDec">Dec</button>
+        <button data-format="fractional" data-i18n="fmtFrac">Frac</button>
+        <button data-format="american" data-i18n="fmtUs">US</button>
       </div>
 
-      <button id="refresh-btn" class="btn btn-secondary" title="Force refresh Flashscore feeds">
+      <button id="refresh-btn" class="btn btn-secondary" data-i18n="refreshBtn" data-i18n-title="refreshTitle" title="Force refresh Flashscore feeds">
         ↻ Refresh
       </button>
 
+      <div class="segmented lang-toggle" id="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="pt">Português</button>
+        <button type="button" data-lang="en" class="active">English</button>
+      </div>
+
       <button id="mobile-slip-btn" class="btn btn-primary mobile-only">
-        Slip (<span id="mobile-slip-count">0</span>)
+        <span data-i18n="mobileSlip">Slip</span> (<span id="mobile-slip-count">0</span>)
       </button>
     </div>
   </header>
@@ -59,43 +64,43 @@
       <!-- Filter & Strategy Bar -->
       <section class="filter-bar">
         <div class="filter-group">
-          <span class="filter-label">Window</span>
+          <span class="filter-label" data-i18n="windowLabel">Window</span>
           <div class="segmented" id="days-filter">
             <button data-days="1">24h</button>
             <button data-days="2">48h</button>
-            <button data-days="7" class="active">7 Days</button>
-            <button data-days="14">14 Days</button>
-            <button data-days="all">All</button>
+            <button data-days="7" class="active" data-i18n="days7">7 Days</button>
+            <button data-days="14" data-i18n="days14">14 Days</button>
+            <button data-days="all" data-i18n="daysAll">All</button>
           </div>
         </div>
 
         <div class="filter-group">
-          <span class="filter-label">Market</span>
+          <span class="filter-label" data-i18n="marketLabel">Market</span>
           <div class="segmented" id="market-filter">
             <button data-market="1x2" class="active">1X2</button>
-            <button data-market="ou25">O/U 2.5</button>
-            <button data-market="btts">BTTS</button>
-            <button data-market="dc">Double Chance</button>
-            <button data-market="dnb">DNB</button>
+            <button data-market="ou25" data-i18n="mktOu25">O/U 2.5</button>
+            <button data-market="btts" data-i18n="mktBtts">BTTS</button>
+            <button data-market="dc" data-i18n="mktDc">Double Chance</button>
+            <button data-market="dnb" data-i18n="mktDnb">DNB</button>
           </div>
         </div>
 
         <div class="filter-group">
-          <span class="filter-label">Edge Filter</span>
+          <span class="filter-label" data-i18n="edgeFilterLabel">Edge Filter</span>
           <select id="edge-filter" class="select-input">
-            <option value="all">All Fixtures</option>
-            <option value="ev_pos">Positive EV (&gt; 0%)</option>
-            <option value="ev_strong">Strong Value (+5% EV)</option>
-            <option value="steam">Steam / Odds Drops</option>
+            <option value="all" data-i18n="edgeAll">All Fixtures</option>
+            <option value="ev_pos" data-i18n="edgeEvPos">Positive EV (&gt; 0%)</option>
+            <option value="ev_strong" data-i18n="edgeEvStrong">Strong Value (+5% EV)</option>
+            <option value="steam" data-i18n="edgeSteam">Steam / Odds Drops</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <span class="filter-label">Sort</span>
+          <span class="filter-label" data-i18n="sortLabel">Sort</span>
           <select id="sort-select" class="select-input">
-            <option value="kickoff">Kickoff Time</option>
-            <option value="ev">Highest Value (EV%)</option>
-            <option value="xg">Highest Expected Goals</option>
+            <option value="kickoff" data-i18n="sortKickoff">Kickoff Time</option>
+            <option value="ev" data-i18n="sortEv">Highest Value (EV%)</option>
+            <option value="xg" data-i18n="sortXg">Highest Expected Goals</option>
           </select>
         </div>
 
@@ -104,14 +109,15 @@
             id="team-search"
             type="search"
             class="search-input"
+            data-i18n-placeholder="searchPlaceholder"
             placeholder="Search team..."
           />
         </div>
 
         <div class="filter-group view-tabs hidden" id="league-view-tabs">
           <div class="segmented">
-            <button data-view="fixtures" class="active">Fixtures &amp; Odds</button>
-            <button data-view="standings">Table &amp; Trends</button>
+            <button data-view="fixtures" class="active" data-i18n="tabFixtures">Fixtures &amp; Odds</button>
+            <button data-view="standings" data-i18n="tabStandings">Table &amp; Trends</button>
           </div>
         </div>
       </section>
@@ -120,22 +126,22 @@
       <section class="top-picks-section" id="top-picks-section">
         <div class="section-header">
           <div>
-            <h2>Top Value Picks</h2>
-            <p class="section-sub">
-              Model probability (Dixon-Coles Poisson + home/away form) vs best Flashscore bookmaker odds
+            <h2 data-i18n="topPicksTitle">Top Value Picks</h2>
+            <p class="section-sub" data-i18n="topPicksSub">
+              Model probability (Dixon-Coles Poisson + home/away form) vs best Betano.pt &amp; Betclic.pt odds
             </p>
           </div>
           <div id="odds-progress" class="odds-progress"></div>
         </div>
         <div id="top-picks-grid" class="top-picks-grid">
-          <div class="empty-hint">Scanning Flashscore fixtures and bookmaker odds...</div>
+          <div class="empty-hint" data-i18n="topPicksScanning">Scanning Flashscore fixtures and Betano.pt / Betclic.pt odds...</div>
         </div>
       </section>
 
       <!-- Fixtures List View -->
       <section id="fixtures-view" class="fixtures-section">
         <div id="fixtures-container" class="fixtures-container">
-          <div class="loading-box">Loading fixtures across leagues...</div>
+          <div class="loading-box" data-i18n="loadingFixturesInit">Loading fixtures across leagues...</div>
         </div>
       </section>
 
@@ -143,55 +149,60 @@
       <section id="standings-view" class="standings-section hidden">
         <div id="standings-container"></div>
       </section>
+
+      <!-- Dedicated Match Page View -->
+      <section id="match-page-view" class="match-page-section hidden">
+        <div id="match-page-container"></div>
+      </section>
     </main>
 
     <!-- Interactive Bet Slip Sidebar -->
     <aside class="slip-col" id="bet-slip-panel">
       <div class="slip-header">
         <div>
-          <h3>Bet Slip &amp; EV Builder</h3>
+          <h3 data-i18n="slipTitle">Bet Slip &amp; EV Builder</h3>
           <span class="slip-sub" id="slip-leg-count">0 selections</span>
         </div>
-        <button id="clear-slip-btn" class="btn-link">Clear</button>
+        <button id="clear-slip-btn" class="btn-link" data-i18n="clearBtn">Clear</button>
       </div>
 
       <div id="slip-items" class="slip-items">
-        <div class="slip-empty">
+        <div class="slip-empty" data-i18n="slipEmpty">
           Click any odds button on a fixture or value pick to add it to your slip and calculate combined EV &amp; Kelly stake.
         </div>
       </div>
 
       <div class="slip-footer" id="slip-footer">
         <div class="slip-stat-row">
-          <span>Combined Odds</span>
+          <span data-i18n="slipCombinedOdds">Combined Odds</span>
           <strong class="mono" id="slip-total-odds">—</strong>
         </div>
         <div class="slip-stat-row">
-          <span>Model Win Prob</span>
+          <span data-i18n="slipModelProb">Model Win Prob</span>
           <strong class="mono" id="slip-model-prob">—</strong>
         </div>
         <div class="slip-stat-row">
-          <span>Combined EV</span>
+          <span data-i18n="slipCombinedEv">Combined EV</span>
           <strong class="mono" id="slip-ev">—</strong>
         </div>
         <div class="slip-stat-row">
-          <span>Quarter-Kelly Rec.</span>
+          <span data-i18n="slipKellyRec">Quarter-Kelly Rec.</span>
           <strong class="mono text-emerald" id="slip-kelly">—</strong>
         </div>
 
         <label class="stake-row">
-          <span>Your Stake (€)</span>
+          <span data-i18n="slipStakeLabel">Your Stake (€)</span>
           <input id="slip-stake-input" type="number" min="1" step="5" value="25" />
         </label>
 
         <div class="slip-payout-row">
-          <span>Potential Return</span>
+          <span data-i18n="slipReturn">Potential Return</span>
           <strong class="mono text-sky" id="slip-payout">€0.00</strong>
         </div>
       </div>
 
-      <div class="disclaimer-box">
-        <strong>Analytics Disclaimer:</strong> Probabilities are statistical estimates from historical Flashscore match data. Odds are sourced live from Flashscore bookmaker feeds. Bet responsibly.
+      <div class="disclaimer-box" data-i18n-html="disclaimerHtml">
+        <strong>Analytics Disclaimer:</strong> Probabilities are statistical estimates from historical Flashscore match data. Odds are sourced live from Betano.pt and Betclic.pt via Flashscore. Bet responsibly.
       </div>
     </aside>
   </div>

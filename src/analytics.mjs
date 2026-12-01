@@ -496,24 +496,32 @@ export function evaluateFixtureValue(fixture, prediction, odds) {
     if (avgBtts >= 62 && hStats.overall.played >= 4 && aStats.overall.played >= 4) {
       signals.push({
         type: 'btts',
+        pct: Math.round(avgBtts),
         label: `BTTS Hit Rate ${Math.round(avgBtts)}%`,
       });
     }
     if (avgOver25 >= 62 && hStats.overall.played >= 4 && aStats.overall.played >= 4) {
       signals.push({
         type: 'goals',
+        pct: Math.round(avgOver25),
         label: `Over 2.5 in ${Math.round(avgOver25)}%`,
       });
     }
     if (hStats.home.played >= 4 && hStats.home.ppg >= 2.2) {
       signals.push({
         type: 'form',
+        side: 'home',
+        teamShort: fixture.home.shortName,
+        ppg: hStats.home.ppg,
         label: `${fixture.home.shortName} Home ${hStats.home.ppg} PPG`,
       });
     }
     if (aStats.away.played >= 4 && aStats.away.ppg >= 2.0) {
       signals.push({
         type: 'form',
+        side: 'away',
+        teamShort: fixture.away.shortName,
+        ppg: aStats.away.ppg,
         label: `${fixture.away.shortName} Away ${aStats.away.ppg} PPG`,
       });
     }
@@ -555,6 +563,8 @@ export function evaluateFixtureValue(fixture, prediction, odds) {
       const topSteam = steamMoves[0];
       signals.unshift({
         type: 'steam',
+        key: topSteam.key,
+        movePct: topSteam.movePct,
         label: `Steam ${topSteam.label} (${topSteam.movePct}%)`,
       });
     }
@@ -569,6 +579,8 @@ export function evaluateFixtureValue(fixture, prediction, odds) {
   if (bestValueBet && bestValueBet.evPct >= 3) {
     signals.unshift({
       type: 'value',
+      key: bestValueBet.key,
+      evPct: bestValueBet.evPct,
       label: `+${bestValueBet.evPct}% EV: ${bestValueBet.label}`,
     });
   }
