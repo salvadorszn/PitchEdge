@@ -527,12 +527,60 @@ function buildStatisticalReasons(fixture) {
 }
 
 /**
+ * Settle a market pick key against a final score.
+ * Returns 'won', 'lost', 'push', or null if score/key is invalid.
+ */
+export function evaluateMarketOutcome(key, homeGoals, awayGoals) {
+  if (!Number.isFinite(homeGoals) || !Number.isFinite(awayGoals)) return null;
+  const total = homeGoals + awayGoals;
+  switch (key) {
+    case '1x2:1': return homeGoals > awayGoals ? 'won' : 'lost';
+    case '1x2:X': return homeGoals === awayGoals ? 'won' : 'lost';
+    case '1x2:2': return awayGoals > homeGoals ? 'won' : 'lost';
+    case 'dc:1X': return homeGoals >= awayGoals ? 'won' : 'lost';
+    case 'dc:X2': return awayGoals >= homeGoals ? 'won' : 'lost';
+    case 'dnb:1': return homeGoals > awayGoals ? 'won' : homeGoals === awayGoals ? 'push' : 'lost';
+    case 'dnb:2': return awayGoals > homeGoals ? 'won' : homeGoals === awayGoals ? 'push' : 'lost';
+    case 'ou:over15': return total >= 2 ? 'won' : 'lost';
+    case 'ou:over25': return total >= 3 ? 'won' : 'lost';
+    case 'ou:under25': return total <= 2 ? 'won' : 'lost';
+    case 'ou:over35': return total >= 4 ? 'won' : 'lost';
+    case 'ou:under35': return total <= 3 ? 'won' : 'lost';
+    case 'btts:yes': return homeGoals > 0 && awayGoals > 0 ? 'won' : 'lost';
+    case 'btts:no': return homeGoals === 0 || awayGoals === 0 ? 'won' : 'lost';
+    default: return null;
+  }
+}
+
+function filterCandidatesByMarketFocus(candidates, marketFocus = 'all') {
+  if (marketFocus === 'goals') {
+    const goals = candidates.filter((c) => c.key.startsWith('ou:') || c.key.startsWith('btts:'));
+    return goals.length > 0 ? goals : candidates;
+  }
+  if (marketFocus === 'result') {
+    const res = candidates.filter(
+      (c) => c.key.startsWith('1x2:') || c.key.startsWith('dc:') || c.key.startsWith('dnb:'),
+    );
+    return res.length > 0 ? res : candidates;
+  }
+  return candidates;
+}
+
+/**
  * Score and pick the best statistical market for one fixture under a target risk profile.
  */
-export function getFixturePickForRisk(fixture, risk = 'medium', variantOffset = 0) {
+export function getFixturePickForRisk(
+  fixture,
+  risk = 'medium',
+  variantOffset = 0,
+  { marketFocus = 'all' } = {},
+) {
   const profile = RISK_PROFILES[risk] || RISK_PROFILES.medium;
   const allowed = new Set(profile.allowedKeys);
-  const allCandidates = buildPickCandidates(fixture);
+  const allCandidates = filterCandidatesByMarketFocus(
+    buildPickCandidates(fixture),
+    marketFocus,
+  );
   const pool = allCandidates.filter((c) => allowed.has(c.key));
   const candidates = pool.length > 0 ? pool : allCandidates;
   if (candidates.length === 0) return null;
@@ -600,20 +648,27 @@ export function buildMultiAccumulator(
     risk = 'medium',
     excludeEventIds = [],
     seedOffset = 0,
+    marketFocus = 'all',
+    minQuality = 'all',
+    staggered = false,
   } = {},
 ) {
   const targetCount = Math.min(20, Math.max(2, Number(count) || 5));
   const riskId = RISK_PROFILES[risk] ? risk : 'medium';
   const excluded = new Set(excludeEventIds);
 
-  const eligible = fixtures.filter(
-    (fx) => !excluded.has(fx.eventId) && fx.prediction?.probs,
-  );
+  const eligible = fixtures.filter((fx) => {
+    if (excluded.has(fx.eventId) || !fx.prediction?.probs) return false;
+    const qual = fx.prediction.sampleQuality;
+    if (minQuality === 'high' && qual !== 'high') return false;
+    if (minQuality === 'no_early' && qual === 'early') return false;
+    return true;
+  });
 
   const ranked = eligible
     .map((fx, idx) => {
       const variant = seedOffset > 0 ? (seedOffset + idx) % 2 : 0;
-      return getFixturePickForRisk(fx, riskId, variant);
+      return getFixturePickForRisk(fx, riskId, variant, { marketFocus });
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score || a.kickoffTs - b.kickoffTs);
@@ -625,9 +680,21 @@ export function buildMultiAccumulator(
     ordered = [...ranked.slice(shift), ...ranked.slice(0, shift)];
   }
 
-  const picks = ordered
-    .slice(0, targetCount)
-    .sort((a, b) => a.kickoffTs - b.kickoffTs);
+  let selected = [];
+  if (staggered) {
+    const MIN_GAP_MS = 105 * 60 * 1000;
+    for (const pick of ordered) {
+      if (selected.length >= targetCount) break;
+      const overlaps = selected.some(
+        (s) => Math.abs(s.kickoffTs - pick.kickoffTs) < MIN_GAP_MS,
+      );
+      if (!overlaps) selected.push(pick);
+    }
+  } else {
+    selected = ordered.slice(0, targetCount);
+  }
+
+  const picks = selected.sort((a, b) => a.kickoffTs - b.kickoffTs);
 
   let combinedProb = picks.length > 0 ? 1 : 0;
   let sumProb = 0;
@@ -651,9 +718,307 @@ export function buildMultiAccumulator(
     actualCount: picks.length,
     availableFixturesCount: eligible.length,
     risk: riskId,
+    marketFocus,
+    minQuality,
+    staggered: Boolean(staggered),
     combinedWinProbPct,
     avgLegProbPct: picks.length ? Number(((sumProb / picks.length) * 100).toFixed(1)) : 0,
     avgXgTotal: picks.length ? Number((sumXg / picks.length).toFixed(2)) : 0,
     picks,
   };
+}
+
+/**
+ * Compute overall league trends including 1X2 splits, goals lines, and HT/FT stats.
+ */
+export function computeLeagueTrends(results) {
+  const nonQual = results.filter((m) => !m.isQualification && m.score);
+  const sample = nonQual.length >= 12 ? nonQual : results.filter((m) => m.score);
+  const n = sample.length;
+  if (n === 0) {
+    return {
+      matchCount: 0,
+      homeWinPct: 0,
+      drawPct: 0,
+      awayWinPct: 0,
+      avgGoals: 0,
+      avgHomeGoals: 0,
+      avgAwayGoals: 0,
+      over15Pct: 0,
+      over25Pct: 0,
+      over35Pct: 0,
+      bttsPct: 0,
+      cleanSheetPct: 0,
+      htMatchCount: 0,
+      htOver05Pct: 0,
+      htOver15Pct: 0,
+      htDrawPct: 0,
+      comebackWinPct: 0,
+    };
+  }
+
+  let homeWins = 0;
+  let draws = 0;
+  let awayWins = 0;
+  let totalHome = 0;
+  let totalAway = 0;
+  let over15 = 0;
+  let over25 = 0;
+  let over35 = 0;
+  let btts = 0;
+  let cleanSheet = 0;
+  let htCount = 0;
+  let htOver05 = 0;
+  let htOver15 = 0;
+  let htDraw = 0;
+  let comebacks = 0;
+
+  for (const m of sample) {
+    const hg = m.score.home;
+    const ag = m.score.away;
+    const tot = hg + ag;
+    totalHome += hg;
+    totalAway += ag;
+    if (hg > ag) homeWins += 1;
+    else if (hg === ag) draws += 1;
+    else awayWins += 1;
+
+    if (tot >= 2) over15 += 1;
+    if (tot >= 3) over25 += 1;
+    if (tot >= 4) over35 += 1;
+    if (hg > 0 && ag > 0) btts += 1;
+    if (hg === 0 || ag === 0) cleanSheet += 1;
+
+    if (Number.isFinite(m.score.homeHt) && Number.isFinite(m.score.awayHt)) {
+      htCount += 1;
+      const hth = m.score.homeHt;
+      const hta = m.score.awayHt;
+      if (hth + hta >= 1) htOver05 += 1;
+      if (hth + hta >= 2) htOver15 += 1;
+      if (hth === hta) htDraw += 1;
+      if ((hth > hta && hg < ag) || (hta > hth && hg > ag)) comebacks += 1;
+    }
+  }
+
+  const pct = (v, denom = n) => (denom ? Math.round((v / denom) * 100) : 0);
+  return {
+    matchCount: n,
+    homeWinPct: pct(homeWins),
+    drawPct: pct(draws),
+    awayWinPct: pct(awayWins),
+    avgGoals: Number(((totalHome + totalAway) / n).toFixed(2)),
+    avgHomeGoals: Number((totalHome / n).toFixed(2)),
+    avgAwayGoals: Number((totalAway / n).toFixed(2)),
+    over15Pct: pct(over15),
+    over25Pct: pct(over25),
+    over35Pct: pct(over35),
+    bttsPct: pct(btts),
+    cleanSheetPct: pct(cleanSheet),
+    htMatchCount: htCount,
+    htOver05Pct: pct(htOver05, htCount),
+    htOver15Pct: pct(htOver15, htCount),
+    htDrawPct: pct(htDraw, htCount),
+    comebackWinPct: pct(comebacks, htCount),
+  };
+}
+
+const CALIBRATION_BINS = [
+  { id: '20-40', label: '20–40%', min: 0.2, max: 0.4 },
+  { id: '40-56', label: '40–56%', min: 0.4, max: 0.56 },
+  { id: '56-72', label: '56–72%', min: 0.56, max: 0.72 },
+  { id: '72-95', label: '72–95%', min: 0.72, max: 1.01 },
+];
+
+function createEmptyBacktestState() {
+  const byRisk = {};
+  for (const riskId of Object.keys(RISK_PROFILES)) {
+    byRisk[riskId] = { won: 0, lost: 0, push: 0, probSum: 0, count: 0 };
+  }
+  const calibration = CALIBRATION_BINS.map((b) => ({
+    ...b,
+    won: 0,
+    lost: 0,
+    probSum: 0,
+    count: 0,
+  }));
+  return { evaluatedMatches: 0, byRisk, calibration };
+}
+
+function finalizeBacktestState(raw) {
+  const byRisk = {};
+  for (const [riskId, s] of Object.entries(raw.byRisk)) {
+    const settled = s.won + s.lost;
+    byRisk[riskId] = {
+      won: s.won,
+      lost: s.lost,
+      push: s.push,
+      settled,
+      hitRatePct: settled ? Number(((s.won / settled) * 100).toFixed(1)) : 0,
+      expectedPct: s.count ? Number(((s.probSum / s.count) * 100).toFixed(1)) : 0,
+    };
+  }
+  const calibration = raw.calibration.map((b) => {
+    const settled = b.won + b.lost;
+    return {
+      id: b.id,
+      label: b.label,
+      count: settled,
+      won: b.won,
+      actualPct: settled ? Number(((b.won / settled) * 100).toFixed(1)) : 0,
+      expectedPct: b.count ? Number(((b.probSum / b.count) * 100).toFixed(1)) : 0,
+    };
+  });
+  return {
+    evaluatedMatches: raw.evaluatedMatches,
+    byRisk,
+    calibration,
+  };
+}
+
+/**
+ * Walk-forward chronological backtest (no look-ahead bias) on finished league results.
+ */
+export function computeLeagueBacktest(results, { minPriorMatches = 16, maxWindow = 160 } = {}) {
+  const nonQual = results.filter((m) => !m.isQualification && m.score);
+  const sample = (nonQual.length >= 12 ? nonQual : results.filter((m) => m.score))
+    .slice()
+    .sort((a, b) => a.kickoffTs - b.kickoffTs);
+
+  const acc = createEmptyBacktestState();
+  if (sample.length <= minPriorMatches) {
+    return finalizeBacktestState(acc);
+  }
+
+  for (let i = minPriorMatches; i < sample.length; i++) {
+    const match = sample[i];
+    const priorSlice = sample.slice(Math.max(0, i - maxWindow), i);
+    const priorStats = buildLeagueStats(priorSlice);
+    const hPrior = priorStats.teams.get(match.home.id);
+    const aPrior = priorStats.teams.get(match.away.id);
+    if (!hPrior || !aPrior || hPrior.overall.played < 3 || aPrior.overall.played < 3) {
+      continue;
+    }
+
+    const pred = predictFixture(match, priorStats);
+    const syntheticFx = { ...match, prediction: pred };
+    acc.evaluatedMatches += 1;
+
+    for (const riskId of Object.keys(RISK_PROFILES)) {
+      const pick = getFixturePickForRisk(syntheticFx, riskId, 0);
+      if (!pick) continue;
+      const outcome = evaluateMarketOutcome(pick.key, match.score.home, match.score.away);
+      if (!outcome) continue;
+
+      const bucket = acc.byRisk[riskId];
+      bucket.count += 1;
+      bucket.probSum += pick.prob;
+      if (outcome === 'won') bucket.won += 1;
+      else if (outcome === 'lost') bucket.lost += 1;
+      else bucket.push += 1;
+
+      if (outcome !== 'push') {
+        const bin = acc.calibration.find((b) => pick.prob >= b.min && pick.prob < b.max);
+        if (bin) {
+          bin.count += 1;
+          bin.probSum += pick.prob;
+          if (outcome === 'won') bin.won += 1;
+          else bin.lost += 1;
+        }
+      }
+    }
+  }
+
+  return finalizeBacktestState(acc);
+}
+
+/**
+ * Aggregate multiple per-league backtests into a single global scorecard.
+ */
+export function aggregateBacktestReports(reports) {
+  const acc = createEmptyBacktestState();
+  for (const r of reports) {
+    if (!r) continue;
+    acc.evaluatedMatches += r.evaluatedMatches || 0;
+    for (const riskId of Object.keys(RISK_PROFILES)) {
+      const src = r.byRisk?.[riskId];
+      if (!src) continue;
+      const dst = acc.byRisk[riskId];
+      dst.won += src.won || 0;
+      dst.lost += src.lost || 0;
+      dst.push += src.push || 0;
+      const settledOrAll = (src.won || 0) + (src.lost || 0) + (src.push || 0);
+      dst.count += settledOrAll;
+      dst.probSum += ((src.expectedPct || 0) / 100) * settledOrAll;
+    }
+    for (const srcBin of r.calibration || []) {
+      const dstBin = acc.calibration.find((b) => b.id === srcBin.id);
+      if (!dstBin) continue;
+      dstBin.won += srcBin.won || 0;
+      dstBin.lost += (srcBin.count || 0) - (srcBin.won || 0);
+      dstBin.count += srcBin.count || 0;
+      dstBin.probSum += ((srcBin.expectedPct || 0) / 100) * (srcBin.count || 0);
+    }
+  }
+  return finalizeBacktestState(acc);
+}
+
+/**
+ * Pick up to 4 distinct daily statistical spotlight fixtures.
+ */
+export function computeDailyHighlights(fixtures) {
+  const valid = fixtures.filter((fx) => fx.prediction?.probs);
+  if (valid.length === 0) return [];
+
+  const pickDistinct = (sorted, usedIds) => {
+    return sorted.find((fx) => !usedIds.has(fx.eventId)) || sorted[0];
+  };
+
+  const used = new Set();
+  const highlights = [];
+
+  const byXg = valid.slice().sort((a, b) => b.prediction.xgTotal - a.prediction.xgTotal);
+  const topXg = pickDistinct(byXg, used);
+  if (topXg) {
+    used.add(topXg.eventId);
+    highlights.push({
+      kind: 'highestXg',
+      metric: `${topXg.prediction.xgTotal} xG`,
+      fixture: topXg,
+    });
+  }
+
+  const byHome = valid.slice().sort((a, b) => b.prediction.probs['1'] - a.prediction.probs['1']);
+  const topHome = pickDistinct(byHome, used);
+  if (topHome) {
+    used.add(topHome.eventId);
+    highlights.push({
+      kind: 'strongestHome',
+      metric: `${Math.round(topHome.prediction.probs['1'] * 100)}%`,
+      fixture: topHome,
+    });
+  }
+
+  const byBtts = valid.slice().sort((a, b) => b.prediction.probs.bttsYes - a.prediction.probs.bttsYes);
+  const topBtts = pickDistinct(byBtts, used);
+  if (topBtts) {
+    used.add(topBtts.eventId);
+    highlights.push({
+      kind: 'topBtts',
+      metric: `${Math.round(topBtts.prediction.probs.bttsYes * 100)}%`,
+      fixture: topBtts,
+    });
+  }
+
+  const byOver25 = valid.slice().sort((a, b) => b.prediction.probs.over25 - a.prediction.probs.over25);
+  const topOver25 = pickDistinct(byOver25, used);
+  if (topOver25) {
+    used.add(topOver25.eventId);
+    highlights.push({
+      kind: 'topOver25',
+      metric: `${Math.round(topOver25.prediction.probs.over25 * 100)}%`,
+      fixture: topOver25,
+    });
+  }
+
+  return highlights;
 }

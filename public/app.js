@@ -149,6 +149,99 @@ const I18N = {
     compTotalUpcoming: '{count} próximos jogos',
     compAvgGoals: 'Média {avg} golos/jogo',
     compPlayedSample: '{count} jogos analisados',
+    compTabTrends: 'Tendências & Precisão',
+    navAccuracy: 'Precisão',
+    slipBtnLabel: '🧾 Boletim',
+    marketFocusLabel: 'Foco de Mercado',
+    focusAll: 'Todos',
+    focusGoals: 'Golos',
+    focusResult: 'Resultado',
+    sampleQualityLabel: 'Qualidade da Amostra',
+    qualAll: 'Todas',
+    qualNoEarly: 'Sem Início Época',
+    qualHigh: 'Só Ligas Top',
+    scheduleSpacingLabel: 'Horários',
+    staggeredBtn: '⏱ Jogos Sem Sobreposição',
+    lockBtn: '🔓 Fixar',
+    lockedBtn: '🔒 Fixado',
+    addToSlipBtn: '+ Boletim',
+    inSlipBtn: '✓ No Boletim',
+    loadAccaToSlipBtn: '🧾 Carregar no Boletim',
+    saveAccaBtn: '💾 Guardar',
+    fairOddLabel: 'Odd Justa',
+    highlightsTitle: 'Destaques Estatísticos do Período',
+    hlHighestXg: 'Maior xG Esperado',
+    hlStrongestHome: 'Favorito Mais Forte em Casa',
+    hlTopBtts: 'Top Ambas Marcam',
+    hlTopOver25: 'Top +2.5 Golos',
+    slipTitle: 'Boletim Personalizado',
+    slipTabActive: 'Boletim Atual',
+    slipTabSaved: 'Guardados',
+    slipEmpty: 'O boletim está vazio. Adicione mercados a partir do Gerador, Competições ou Página do Jogo.',
+    slipClear: 'Limpar',
+    slipCopy: '📋 Copiar',
+    slipSave: '💾 Guardar',
+    slipSavedMsg: 'Boletim guardado!',
+    slipShare: '🔗 Partilhar',
+    slipSharedMsg: 'Link copiado!',
+    slipCombinedProb: 'Prob. Combinada',
+    slipFairOdd: 'Odd Justa Total',
+    slipBookieOddLabel: 'Odd da Casa (Opcional)',
+    slipBookieOddPlaceholder: 'Ex: 4.50',
+    slipLegOddPlaceholder: 'Odd',
+    slipStakeLabel: 'Valor Apostado (€)',
+    slipEvLabel: 'Valor Esperado (EV)',
+    slipKellyLabel: '1/4 Kelly Sugerido',
+    slipPotentialReturn: 'Retorno Potencial',
+    slipCheckResults: '↻ Verificar Resultados',
+    slipChecking: 'A verificar...',
+    slipLoadToDrawer: 'Carregar',
+    slipDelete: 'Apagar',
+    slipNoSaved: 'Ainda não guardou nenhum boletim.',
+    slipStatusWon: 'Ganho',
+    slipStatusLost: 'Perdido',
+    slipStatusPush: 'Devolvido',
+    slipStatusPending: 'Pendente',
+    slipDefaultName: 'Boletim ({count} jogos)',
+    accTitle: 'Precisão do Modelo & Backtest Histórico',
+    accSub: 'Validação walk-forward sem viés futuro nos resultados concluídos das ligas nacionais.',
+    accLoading: 'A calcular validação histórica das ligas...',
+    accError: 'Erro ao carregar precisão: {msg}',
+    accEvaluated: '{count} jogos avaliados',
+    accCalibrationTitle: 'Calibração: Probabilidade Prevista vs Taxa Real',
+    accPredAvg: 'Previsto',
+    accActualHit: 'Real',
+    accByLeagueTitle: 'Desempenho e Tendências por Liga',
+    accTrendTitle: 'Tendências da Liga',
+    accTrendHome: 'Vitórias Casa',
+    accTrendDraw: 'Empates',
+    accTrendAway: 'Vitórias Fora',
+    accTrendAvgGoals: 'Média Golos',
+    accTrendO15: '+1.5 Golos',
+    accTrendO25: '+2.5 Golos',
+    accTrendO35: '+3.5 Golos',
+    accTrendBtts: 'Ambas Marcam',
+    accTrendHtO05: '+0.5 Golos 1ªP',
+    accTrendHtDraw: 'Empate ao Intervalo',
+    accTrendComeback: 'Reviravoltas HT/FT',
+    accLeagueCol: 'Competição',
+    accHitCol: 'Acerto',
+    teamBackBtn: '← Voltar',
+    teamLoading: 'A carregar perfil da equipa...',
+    teamError: 'Erro ao carregar equipa: {msg}',
+    teamRankLabel: '#{rank} na Liga',
+    teamAttRating: 'Ataque vs Média Liga',
+    teamDefRating: 'Defesa vs Média Liga',
+    teamHomeAtt: 'Ataque Casa',
+    teamAwayAtt: 'Ataque Fora',
+    teamHtTitle: 'Tendências ao Intervalo (1ª Parte)',
+    teamHtScored: 'Marca na 1ªP',
+    teamHtConceded: 'Sofre na 1ªP',
+    teamHtLeading: 'A Vencer ao Int.',
+    teamHtDraw: 'Empate ao Int.',
+    teamUpcomingTitle: 'Próximos Jogos Agendados',
+    teamNoUpcoming: 'Sem próximos jogos agendados para esta equipa.',
+    teamRecentTitle: 'Últimos Resultados',
   },
   en: {
     pageTitle: 'PitchEdge — Multi-Bet Statistical Builder',
@@ -300,6 +393,99 @@ const I18N = {
     compTotalUpcoming: '{count} upcoming matches',
     compAvgGoals: 'Avg {avg} goals/match',
     compPlayedSample: '{count} matches analyzed',
+    compTabTrends: 'Trends & Accuracy',
+    navAccuracy: 'Accuracy',
+    slipBtnLabel: '🧾 Slip',
+    marketFocusLabel: 'Market Focus',
+    focusAll: 'All Markets',
+    focusGoals: 'Goals',
+    focusResult: 'Result',
+    sampleQualityLabel: 'Sample Quality',
+    qualAll: 'All',
+    qualNoEarly: 'No Early Season',
+    qualHigh: 'Top Leagues Only',
+    scheduleSpacingLabel: 'Schedule',
+    staggeredBtn: '⏱ Non-Overlapping Kickoffs',
+    lockBtn: '🔓 Lock',
+    lockedBtn: '🔒 Locked',
+    addToSlipBtn: '+ Slip',
+    inSlipBtn: '✓ In Slip',
+    loadAccaToSlipBtn: '🧾 Load into Slip',
+    saveAccaBtn: '💾 Save',
+    fairOddLabel: 'Fair Odd',
+    highlightsTitle: 'Statistical Highlights in Window',
+    hlHighestXg: 'Highest Expected Goals',
+    hlStrongestHome: 'Strongest Home Favorite',
+    hlTopBtts: 'Top BTTS Spot',
+    hlTopOver25: 'Top Over 2.5 Spot',
+    slipTitle: 'Custom Bet Slip',
+    slipTabActive: 'Active Slip',
+    slipTabSaved: 'Saved Slips',
+    slipEmpty: 'Your slip is empty. Add picks from the Builder, Competitions, or Match Page.',
+    slipClear: 'Clear',
+    slipCopy: '📋 Copy',
+    slipSave: '💾 Save',
+    slipSavedMsg: 'Slip saved!',
+    slipShare: '🔗 Share',
+    slipSharedMsg: 'Link copied!',
+    slipCombinedProb: 'Combined Prob',
+    slipFairOdd: 'Total Fair Odd',
+    slipBookieOddLabel: 'Bookie Odd (Optional)',
+    slipBookieOddPlaceholder: 'e.g. 4.50',
+    slipLegOddPlaceholder: 'Odd',
+    slipStakeLabel: 'Stake (€)',
+    slipEvLabel: 'Expected Value (EV)',
+    slipKellyLabel: 'Suggested 1/4 Kelly',
+    slipPotentialReturn: 'Potential Return',
+    slipCheckResults: '↻ Check Results',
+    slipChecking: 'Checking...',
+    slipLoadToDrawer: 'Load',
+    slipDelete: 'Delete',
+    slipNoSaved: 'No saved slips yet.',
+    slipStatusWon: 'Won',
+    slipStatusLost: 'Lost',
+    slipStatusPush: 'Push',
+    slipStatusPending: 'Pending',
+    slipDefaultName: 'Slip ({count} legs)',
+    accTitle: 'Model Accuracy & Historical Backtest',
+    accSub: 'Walk-forward validation with zero look-ahead bias across finished domestic league matches.',
+    accLoading: 'Running walk-forward backtest across leagues...',
+    accError: 'Failed to load accuracy: {msg}',
+    accEvaluated: '{count} matches evaluated',
+    accCalibrationTitle: 'Calibration: Predicted Probability vs Actual Hit Rate',
+    accPredAvg: 'Predicted',
+    accActualHit: 'Actual',
+    accByLeagueTitle: 'Accuracy & Trends by League',
+    accTrendTitle: 'League Trends',
+    accTrendHome: 'Home Wins',
+    accTrendDraw: 'Draws',
+    accTrendAway: 'Away Wins',
+    accTrendAvgGoals: 'Avg Goals',
+    accTrendO15: 'Over 1.5',
+    accTrendO25: 'Over 2.5',
+    accTrendO35: 'Over 3.5',
+    accTrendBtts: 'BTTS Yes',
+    accTrendHtO05: '1H Over 0.5',
+    accTrendHtDraw: 'HT Draw',
+    accTrendComeback: 'HT/FT Comebacks',
+    accLeagueCol: 'Competition',
+    accHitCol: 'Hit Rate',
+    teamBackBtn: '← Back',
+    teamLoading: 'Loading team profile...',
+    teamError: 'Failed to load team: {msg}',
+    teamRankLabel: '#{rank} in League',
+    teamAttRating: 'Attack vs League Avg',
+    teamDefRating: 'Defense vs League Avg',
+    teamHomeAtt: 'Home Attack',
+    teamAwayAtt: 'Away Attack',
+    teamHtTitle: 'First-Half (1H) Tendencies',
+    teamHtScored: 'Scores in 1H',
+    teamHtConceded: 'Concedes in 1H',
+    teamHtLeading: 'Leading at HT',
+    teamHtDraw: 'Drawing at HT',
+    teamUpcomingTitle: 'Upcoming Scheduled Matches',
+    teamNoUpcoming: 'No upcoming scheduled matches for this team.',
+    teamRecentTitle: 'Recent Match Results',
   },
 };
 
@@ -369,7 +555,7 @@ function formatRoundLabel(round) {
 
 const state = {
   lang: 'pt',
-  activeView: 'home', // 'home' | 'competitions'
+  activeView: 'home', // 'home' | 'competitions' | 'accuracy'
   allLeagues: [],
   leagues: [], // active competitions with matches in next 7 days
   selectedLeagues: new Set(),
@@ -378,25 +564,124 @@ const state = {
   days: '2',
   count: 5,
   risk: 'medium',
+  marketFocus: 'all',
+  minQuality: 'all',
+  staggered: false,
   seedOffset: 0,
   excludedIds: [],
+  lockedPicks: new Map(),
   search: '',
   accumulator: null,
   fixtures: [],
+  highlights: [],
   loading: false,
   statusState: { key: 'statusConnecting', isLoading: false, params: {} },
   compSearch: '',
   compGroup: 'all',
   compOnlyActive: false,
   competitionPage: null,
+  accuracy: { data: null, loading: false, error: null },
+  teamPage: null,
   matchPage: null,
-  returnToCompetitionId: null,
+  returnContext: null,
+  slip: [],
+  savedSlips: [],
+  slipDrawerOpen: false,
+  slipTab: 'active',
+  slipBookieOdd: '',
+  slipStake: 10,
+  slipToast: '',
+  slipChecking: false,
 };
 
 try {
   const savedLang = localStorage.getItem('pitchedge_lang');
   if (savedLang === 'pt' || savedLang === 'en') state.lang = savedLang;
+  const savedSlip = JSON.parse(localStorage.getItem('pitchedge_slip') || '[]');
+  if (Array.isArray(savedSlip)) state.slip = savedSlip;
+  const savedList = JSON.parse(localStorage.getItem('pitchedge_saved_slips') || '[]');
+  if (Array.isArray(savedList)) state.savedSlips = savedList;
 } catch {}
+
+function persistSlip() {
+  try {
+    localStorage.setItem('pitchedge_slip', JSON.stringify(state.slip));
+  } catch {}
+  const badge = document.getElementById('slip-count-badge');
+  if (badge) badge.textContent = String(state.slip.length);
+}
+
+function persistSavedSlips() {
+  try {
+    localStorage.setItem('pitchedge_saved_slips', JSON.stringify(state.savedSlips));
+  } catch {}
+}
+
+function formatFairOdd(prob) {
+  if (!Number.isFinite(prob) || prob <= 0) return '—';
+  return (1 / prob).toFixed(2);
+}
+
+function computeEvMetrics(prob, bookieOdd, stake = 10) {
+  const odd = Number(bookieOdd);
+  if (!Number.isFinite(prob) || prob <= 0 || !Number.isFinite(odd) || odd <= 1) {
+    return null;
+  }
+  const ev = prob * odd - 1;
+  const kelly = Math.max(0, ev / (odd - 1));
+  return {
+    evPct: Number((ev * 100).toFixed(1)),
+    quarterKellyPct: Number((kelly * 0.25 * 100).toFixed(1)),
+    potentialReturn: Number((Math.max(0, Number(stake) || 0) * odd).toFixed(2)),
+    isPositive: ev > 0,
+  };
+}
+
+function encodeSlipShareHash(legs) {
+  const compact = legs.map((l) => ({
+    e: l.eventId,
+    l: l.leagueId,
+    k: l.key,
+    lb: l.label,
+    p: l.prob,
+    h: l.home?.name || '',
+    hs: l.home?.shortName || '',
+    a: l.away?.name || '',
+    as: l.away?.shortName || '',
+    t: l.kickoffTs || 0,
+  }));
+  const bytes = new TextEncoder().encode(JSON.stringify(compact));
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return `#slip=${encodeURIComponent(btoa(bin))}`;
+}
+
+function decodeSlipShareHash(hashStr) {
+  try {
+    const raw = decodeURIComponent(hashStr.slice('#slip='.length));
+    const bin = atob(raw);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const arr = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(arr)) return null;
+    return arr
+      .filter((x) => x.e && x.l && x.k && Number.isFinite(x.p))
+      .map((x) => ({
+        eventId: x.e,
+        leagueId: x.l,
+        key: x.k,
+        label: x.lb || x.k,
+        prob: x.p,
+        probPct: Number((x.p * 100).toFixed(1)),
+        home: { name: x.h || 'Home', shortName: x.hs || 'HOM' },
+        away: { name: x.a || 'Away', shortName: x.as || 'AWY' },
+        kickoffTs: x.t || Date.now(),
+        bookieOdd: '',
+      }));
+  } catch {
+    return null;
+  }
+}
 
 function t(key, params = {}) {
   const dict = I18N[state.lang] || I18N.pt;
@@ -572,10 +857,14 @@ function setLanguage(lang) {
     localStorage.setItem('pitchedge_lang', lang);
   } catch {}
   applyStaticTranslations();
+  renderDailyHighlights();
   renderAccumulator();
   renderFixtures();
   if (state.activeView === 'competitions') renderCompetitionsView();
+  if (state.activeView === 'accuracy') renderAccuracyView();
+  if (state.teamPage) renderTeamPage();
   if (state.matchPage) renderMatchPage();
+  if (state.slipDrawerOpen) renderSlipDrawer();
 }
 
 function getLeagueQueryParam() {
@@ -670,6 +959,57 @@ function renderFormDots(form) {
     .join('')}</div>`;
 }
 
+function renderDailyHighlights() {
+  const section = document.getElementById('highlights-section');
+  const container = document.getElementById('highlights-container');
+  if (!section || !container) return;
+
+  const list = state.highlights || [];
+  if (list.length === 0) {
+    section.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  const labelMap = {
+    highestXg: { icon: '🔥', key: 'hlHighestXg' },
+    strongestHome: { icon: '🛡️', key: 'hlStrongestHome' },
+    topBtts: { icon: '⚽', key: 'hlTopBtts' },
+    topOver25: { icon: '⚡', key: 'hlTopOver25' },
+  };
+
+  section.classList.remove('hidden');
+  container.innerHTML = `
+    <div class="highlights-header">
+      <span class="control-label">${escapeHtml(t('highlightsTitle'))}</span>
+    </div>
+    <div class="highlights-grid">
+      ${list
+        .map((item) => {
+          const fx = item.fixture;
+          const meta = labelMap[item.kind] || { icon: '✨', key: item.kind };
+          const leagueObj = findLeague(fx.leagueId);
+          const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
+          return `
+            <button type="button" class="highlight-card" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
+              <div class="hl-top">
+                <span class="hl-tag">${meta.icon} ${escapeHtml(t(meta.key))}</span>
+                <span class="hl-metric mono">${escapeHtml(item.metric)}</span>
+              </div>
+              <div class="hl-match">${escapeHtml(fx.home.shortName)} vs ${escapeHtml(fx.away.shortName)}</div>
+              <div class="hl-meta">${fx.leagueFlag} ${escapeHtml(displayLeague)} · ${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</div>
+            </button>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function isPickInSlip(eventId, key) {
+  return state.slip.some((s) => s.eventId === eventId && s.key === key);
+}
+
 function renderAccumulator() {
   const container = document.getElementById('acca-container');
   const hintEl = document.getElementById('available-hint');
@@ -692,6 +1032,8 @@ function renderAccumulator() {
   }
 
   const riskText = getRiskLabel(acca.risk);
+  const combinedProb = acca.picks.reduce((acc, p) => acc * p.prob, 1);
+  const totalFairOdd = formatFairOdd(combinedProb);
   const fewerNotice =
     acca.actualCount < acca.requestedCount
       ? `<div class="acca-notice">${escapeHtml(
@@ -711,12 +1053,12 @@ function renderAccumulator() {
           <strong>${acca.actualCount} / ${acca.requestedCount}</strong>
         </div>
         <div class="stat-chip">
-          <span>${escapeHtml(t('statRisk'))}</span>
-          <strong>${escapeHtml(riskText)}</strong>
-        </div>
-        <div class="stat-chip">
           <span>${escapeHtml(t('statCombinedProb'))}</span>
           <strong class="text-emerald">${acca.combinedWinProbPct}%</strong>
+        </div>
+        <div class="stat-chip">
+          <span>${escapeHtml(t('slipFairOdd'))}</span>
+          <strong class="text-amber mono">${totalFairOdd}</strong>
         </div>
         <div class="stat-chip">
           <span>${escapeHtml(t('statAvgProb'))}</span>
@@ -737,8 +1079,10 @@ function renderAccumulator() {
           const leagueObj = findLeague(pick.leagueId);
           const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : pick.leagueName;
           const selText = translateSelection(pick.key, pick, pick.label);
+          const isLocked = state.lockedPicks.has(pick.eventId);
+          const inSlip = isPickInSlip(pick.eventId, pick.key);
           return `
-            <article class="acca-item" data-open-match="${pick.eventId}" data-league="${pick.leagueId}">
+            <article class="acca-item ${isLocked ? 'is-locked' : ''}" data-open-match="${pick.eventId}" data-league="${pick.leagueId}">
               <div class="acca-index">${idx + 1}</div>
               <div class="acca-match-col">
                 <div class="acca-meta">
@@ -763,9 +1107,27 @@ function renderAccumulator() {
               </div>
               <div class="acca-pick-col">
                 <span class="pick-badge ${acca.risk}">${escapeHtml(selText)}</span>
-                <span class="prob-line">${escapeHtml(t('confidenceLabel'))}: <strong>${pick.probPct}%</strong></span>
+                <span class="prob-line">
+                  ${escapeHtml(t('confidenceLabel'))}: <strong>${pick.probPct}%</strong>
+                  · ${escapeHtml(t('fairOddLabel'))}: <strong class="mono text-amber">${formatFairOdd(pick.prob)}</strong>
+                </span>
               </div>
               <div class="acca-actions-col">
+                <button
+                  type="button"
+                  class="btn btn-sm ${isLocked ? 'btn-locked' : ''}"
+                  data-lock-leg="${pick.eventId}"
+                  title="${escapeHtml(isLocked ? t('lockedBtn') : t('lockBtn'))}"
+                >
+                  ${escapeHtml(isLocked ? t('lockedBtn') : t('lockBtn'))}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm ${inSlip ? 'btn-primary' : ''}"
+                  data-add-acca-leg="${pick.eventId}"
+                >
+                  ${escapeHtml(inSlip ? t('inSlipBtn') : t('addToSlipBtn'))}
+                </button>
                 <button
                   type="button"
                   class="btn btn-sm"
@@ -783,7 +1145,11 @@ function renderAccumulator() {
 
     <div class="acca-footer">
       <span class="disclaimer-note">${escapeHtml(t('disclaimerNote'))}</span>
-      <button type="button" id="copy-acca-btn" class="btn">${escapeHtml(t('copyBtn'))}</button>
+      <div class="acca-footer-actions">
+        <button type="button" id="load-acca-slip-btn" class="btn btn-primary">${escapeHtml(t('loadAccaToSlipBtn'))}</button>
+        <button type="button" id="save-acca-btn" class="btn">${escapeHtml(t('saveAccaBtn'))}</button>
+        <button type="button" id="copy-acca-btn" class="btn">${escapeHtml(t('copyBtn'))}</button>
+      </div>
     </div>
   `;
 }
@@ -863,31 +1229,79 @@ function renderFixtures() {
   container.innerHTML = list.map((fx) => renderFixtureRow(fx)).join('');
 }
 
+function mergeLockedPicksIntoAcca(acca, fixtures) {
+  if (state.lockedPicks.size === 0) return acca;
+  const fixtureIds = new Set(fixtures.map((f) => f.eventId));
+  const locked = [...state.lockedPicks.values()].filter((p) => fixtureIds.has(p.eventId));
+  if (locked.length === 0) return acca;
+
+  const lockedIds = new Set(locked.map((p) => p.eventId));
+  const remainingSlots = Math.max(0, state.count - locked.length);
+  const fresh = (acca.picks || [])
+    .filter((p) => !lockedIds.has(p.eventId))
+    .slice(0, remainingSlots);
+  const merged = [...locked.slice(0, state.count), ...fresh].sort(
+    (a, b) => a.kickoffTs - b.kickoffTs,
+  );
+
+  let combinedProb = merged.length > 0 ? 1 : 0;
+  let sumProb = 0;
+  let sumXg = 0;
+  for (const p of merged) {
+    combinedProb *= p.prob;
+    sumProb += p.prob;
+    sumXg += p.xgTotal || 0;
+  }
+  const rawCombinedPct = combinedProb * 100;
+  const combinedWinProbPct =
+    rawCombinedPct >= 1
+      ? Number(rawCombinedPct.toFixed(1))
+      : rawCombinedPct >= 0.05
+        ? Number(rawCombinedPct.toFixed(2))
+        : Number(rawCombinedPct.toFixed(4));
+
+  return {
+    ...acca,
+    actualCount: merged.length,
+    combinedWinProbPct,
+    avgLegProbPct: merged.length ? Number(((sumProb / merged.length) * 100).toFixed(1)) : 0,
+    avgXgTotal: merged.length ? Number((sumXg / merged.length).toFixed(2)) : 0,
+    picks: merged,
+  };
+}
+
 async function generateAccumulator(forceRefresh = false) {
   state.loading = true;
   setStatus('statusLoading', true);
   renderAccumulator();
 
   try {
-    const excludeParam = state.excludedIds.join(',');
+    const lockedIds = [...state.lockedPicks.keys()];
+    const combinedExcludes = [...new Set([...state.excludedIds, ...lockedIds])];
+    const excludeParam = combinedExcludes.join(',');
     const leagueParam = getLeagueQueryParam();
-    const url = `/api/accumulator?league=${encodeURIComponent(leagueParam)}&days=${encodeURIComponent(state.days)}&count=${state.count}&risk=${encodeURIComponent(state.risk)}&seed=${state.seedOffset}&exclude=${encodeURIComponent(excludeParam)}${forceRefresh ? '&refresh=1' : ''}`;
+    const extraParams = `&marketFocus=${encodeURIComponent(state.marketFocus)}&minQuality=${encodeURIComponent(state.minQuality)}&staggered=${state.staggered ? '1' : '0'}`;
+    const url = `/api/accumulator?league=${encodeURIComponent(leagueParam)}&days=${encodeURIComponent(state.days)}&count=${state.count}&risk=${encodeURIComponent(state.risk)}&seed=${state.seedOffset}&exclude=${encodeURIComponent(excludeParam)}${extraParams}${forceRefresh ? '&refresh=1' : ''}`;
     const data = await fetchJson(url);
 
     // If user swapped out too many matches and ran short, reset excludes and retry once cleanly
     if (
       state.excludedIds.length > 0 &&
-      data.accumulator.actualCount < Math.min(state.count, (data.fixtures || []).length)
+      data.accumulator.actualCount + lockedIds.length <
+        Math.min(state.count, (data.fixtures || []).length)
     ) {
       state.excludedIds = [];
       state.seedOffset += 1;
-      const retryUrl = `/api/accumulator?league=${encodeURIComponent(leagueParam)}&days=${encodeURIComponent(state.days)}&count=${state.count}&risk=${encodeURIComponent(state.risk)}&seed=${state.seedOffset}`;
+      const retryExcl = lockedIds.join(',');
+      const retryUrl = `/api/accumulator?league=${encodeURIComponent(leagueParam)}&days=${encodeURIComponent(state.days)}&count=${state.count}&risk=${encodeURIComponent(state.risk)}&seed=${state.seedOffset}&exclude=${encodeURIComponent(retryExcl)}${extraParams}`;
       const retryData = await fetchJson(retryUrl);
-      state.accumulator = retryData.accumulator;
       state.fixtures = retryData.fixtures || [];
+      state.highlights = retryData.highlights || [];
+      state.accumulator = mergeLockedPicksIntoAcca(retryData.accumulator, state.fixtures);
     } else {
-      state.accumulator = data.accumulator;
       state.fixtures = data.fixtures || [];
+      state.highlights = data.highlights || [];
+      state.accumulator = mergeLockedPicksIntoAcca(data.accumulator, state.fixtures);
     }
 
     if (Array.isArray(data.activeLeagues)) {
@@ -912,6 +1326,7 @@ async function generateAccumulator(forceRefresh = false) {
 
     state.loading = false;
     setStatus('statusReady', false, { count: state.fixtures.length });
+    renderDailyHighlights();
     renderAccumulator();
     renderFixtures();
     if (state.activeView === 'competitions' && !state.competitionPage) {
@@ -928,15 +1343,19 @@ async function generateAccumulator(forceRefresh = false) {
 /* Main Navigation & Views */
 function syncMainViews() {
   const inMatch = Boolean(state.matchPage);
-  const inCompetitions = !inMatch && state.activeView === 'competitions';
-  const inHome = !inMatch && state.activeView !== 'competitions';
+  const inTeam = !inMatch && Boolean(state.teamPage);
+  const inCompetitions = !inMatch && !inTeam && state.activeView === 'competitions';
+  const inAccuracy = !inMatch && !inTeam && state.activeView === 'accuracy';
+  const inHome = !inMatch && !inTeam && !inCompetitions && !inAccuracy;
 
   document.getElementById('home-view').classList.toggle('hidden', !inHome);
   document.getElementById('competitions-view').classList.toggle('hidden', !inCompetitions);
+  document.getElementById('accuracy-view').classList.toggle('hidden', !inAccuracy);
+  document.getElementById('team-page-view').classList.toggle('hidden', !inTeam);
   document.getElementById('match-page-view').classList.toggle('hidden', !inMatch);
 
   document.querySelectorAll('#main-nav button[data-nav]').forEach((btn) => {
-    const isActive = !inMatch && btn.dataset.nav === state.activeView;
+    const isActive = !inMatch && !inTeam && btn.dataset.nav === state.activeView;
     btn.classList.toggle('active', isActive);
   });
 }
@@ -1170,6 +1589,70 @@ function renderCompetitionMatchesList() {
     .join('');
 }
 
+function renderTrendsAndBacktestBlock(trends, backtest) {
+  const trendCards = trends && trends.matchCount > 0
+    ? `
+      <div class="mp-card">
+        <div class="mp-card-header">
+          <h3>${escapeHtml(t('accTrendTitle'))}</h3>
+          <span class="muted" style="font-size:12px;">${escapeHtml(t('compPlayedSample', { count: trends.matchCount }))}</span>
+        </div>
+        <div class="trends-stats-grid">
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendHome'))}</span><strong class="text-emerald">${trends.homeWinPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendDraw'))}</span><strong>${trends.drawPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendAway'))}</span><strong class="text-sky">${trends.awayWinPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendAvgGoals'))}</span><strong>${trends.avgGoals}</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendO15'))}</span><strong>${trends.over15Pct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendO25'))}</span><strong>${trends.over25Pct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendO35'))}</span><strong>${trends.over35Pct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('accTrendBtts'))}</span><strong>${trends.bttsPct}%</strong></div>
+          ${
+            trends.htMatchCount > 0
+              ? `
+            <div class="trend-stat-box"><span>${escapeHtml(t('accTrendHtO05'))}</span><strong>${trends.htOver05Pct}%</strong></div>
+            <div class="trend-stat-box"><span>${escapeHtml(t('accTrendHtDraw'))}</span><strong>${trends.htDrawPct}%</strong></div>
+            <div class="trend-stat-box"><span>${escapeHtml(t('accTrendComeback'))}</span><strong class="text-amber">${trends.comebackWinPct}%</strong></div>
+          `
+              : ''
+          }
+        </div>
+      </div>
+    `
+    : '';
+
+  const riskOrder = ['low', 'medium', 'high', 'very_high'];
+  const backtestCard = backtest && backtest.evaluatedMatches > 0
+    ? `
+      <div class="mp-card">
+        <div class="mp-card-header">
+          <h3>${escapeHtml(t('accTitle'))}</h3>
+          <span class="muted" style="font-size:12px;">${escapeHtml(t('accEvaluated', { count: backtest.evaluatedMatches }))}</span>
+        </div>
+        <div class="backtest-risk-grid">
+          ${riskOrder
+            .map((rId) => {
+              const s = backtest.byRisk?.[rId];
+              if (!s) return '';
+              return `
+                <div class="bt-risk-card">
+                  <div class="bt-risk-head">
+                    <span class="pick-badge ${rId}">${escapeHtml(getRiskLabel(rId))}</span>
+                    <span class="mono muted" style="font-size:11px;">${s.won}/${s.settled}</span>
+                  </div>
+                  <div class="bt-hit-rate mono">${s.hitRatePct}%</div>
+                  <div class="bt-expected">${escapeHtml(t('accPredAvg'))}: ${s.expectedPct}%</div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  return `<div style="display:flex;flex-direction:column;gap:14px;">${trendCards}${backtestCard}</div>`;
+}
+
 function renderCompetitionDetail() {
   const cp = state.competitionPage;
   const container = document.getElementById('competitions-container');
@@ -1238,6 +1721,7 @@ function renderCompetitionDetail() {
   const tabs = [
     { id: 'matches', label: `${t('compTabNextMatches')} (${allUpcoming.length})` },
     { id: 'standings', label: t('compTabStandings') },
+    { id: 'trends', label: t('compTabTrends') },
   ];
 
   const windowOptions = [
@@ -1257,6 +1741,8 @@ function renderCompetitionDetail() {
           fx: null,
         })
       : `<div class="mp-card"><div class="empty-hint">${escapeHtml(t('mpNoStandings'))}</div></div>`;
+  } else if (cp.tab === 'trends') {
+    tabBody = renderTrendsAndBacktestBlock(leagueMeta?.trends, cp.data.backtest);
   } else {
     tabBody = `
       <div class="card">
@@ -1328,7 +1814,7 @@ function renderCompetitionDetail() {
     ${tabBody}
   `;
 
-  if (cp.tab !== 'standings') {
+  if (cp.tab === 'matches') {
     renderCompetitionMatchesList();
   }
 }
@@ -1358,6 +1844,7 @@ function openCompetitionsDirectory(pushHash = true) {
 
 async function openCompetitionPage(leagueId, pushHash = true, forceRefresh = false) {
   state.matchPage = null;
+  state.teamPage = null;
   state.activeView = 'competitions';
   const prev = state.competitionPage?.leagueId === leagueId ? state.competitionPage : null;
   state.competitionPage = {
@@ -1396,6 +1883,349 @@ async function openCompetitionPage(leagueId, pushHash = true, forceRefresh = fal
     state.competitionPage.data = {};
     renderCompetitionsView();
   }
+}
+
+/* Accuracy / Model Backtest View */
+function renderAccuracyView() {
+  const container = document.getElementById('accuracy-container');
+  if (!container) return;
+
+  const acc = state.accuracy;
+  if (acc.loading && !acc.data) {
+    container.innerHTML = `<div class="card"><div class="loading-box">${escapeHtml(t('accLoading'))}</div></div>`;
+    return;
+  }
+
+  if (acc.error) {
+    container.innerHTML = `<div class="card"><div class="empty-hint text-rose">${escapeHtml(t('accError', { msg: acc.error }))}</div></div>`;
+    return;
+  }
+
+  if (!acc.data) return;
+  const { summary, leagues } = acc.data;
+  const riskOrder = ['low', 'medium', 'high', 'very_high'];
+
+  container.innerHTML = `
+    <section class="card">
+      <div class="section-header-row">
+        <div>
+          <h1>${escapeHtml(t('accTitle'))}</h1>
+          <p class="muted">${escapeHtml(t('accSub'))}</p>
+        </div>
+        <span class="comp-active-pill">${escapeHtml(t('accEvaluated', { count: summary.evaluatedMatches }))}</span>
+      </div>
+
+      <div class="backtest-risk-grid" style="margin-top:16px;">
+        ${riskOrder
+          .map((rId) => {
+            const s = summary.byRisk?.[rId];
+            if (!s) return '';
+            return `
+              <div class="bt-risk-card">
+                <div class="bt-risk-head">
+                  <span class="pick-badge ${rId}">${escapeHtml(getRiskLabel(rId))}</span>
+                  <span class="mono muted" style="font-size:11px;">${s.won}/${s.settled}</span>
+                </div>
+                <div class="bt-hit-rate mono">${s.hitRatePct}%</div>
+                <div class="bt-expected">${escapeHtml(t('accPredAvg'))}: ${s.expectedPct}%</div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">${escapeHtml(t('accCalibrationTitle'))}</h2>
+      <div class="calibration-grid">
+        ${(summary.calibration || [])
+          .map(
+            (b) => `
+          <div class="cal-card">
+            <div class="cal-range mono">${escapeHtml(b.label)}</div>
+            <div class="cal-bars">
+              <div class="cal-row">
+                <span>${escapeHtml(t('accPredAvg'))}</span>
+                <strong class="mono text-sky">${b.expectedPct}%</strong>
+              </div>
+              <div class="cal-bar-track"><div class="cal-bar-pred" style="width:${Math.min(100, b.expectedPct)}%"></div></div>
+              <div class="cal-row">
+                <span>${escapeHtml(t('accActualHit'))}</span>
+                <strong class="mono text-emerald">${b.actualPct}%</strong>
+              </div>
+              <div class="cal-bar-track"><div class="cal-bar-actual" style="width:${Math.min(100, b.actualPct)}%"></div></div>
+            </div>
+            <div class="cal-count mono muted">${b.won}/${b.count}</div>
+          </div>
+        `,
+          )
+          .join('')}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">${escapeHtml(t('accByLeagueTitle'))}</h2>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>${escapeHtml(t('accLeagueCol'))}</th>
+              <th class="num">${escapeHtml(t('accTrendAvgGoals'))}</th>
+              <th class="num">${escapeHtml(t('accTrendO25'))}</th>
+              <th class="num">${escapeHtml(t('accTrendBtts'))}</th>
+              <th class="num">${escapeHtml(t('riskLow'))}</th>
+              <th class="num">${escapeHtml(t('riskMedium'))}</th>
+              <th class="num">${escapeHtml(t('riskHigh'))}</th>
+              <th class="num">${escapeHtml(t('accEvaluated', { count: '' }).trim())}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(leagues || [])
+              .map((item) => {
+                const l = item.league;
+                const bt = item.backtest;
+                const tr = item.trends;
+                return `
+                  <tr class="clickable-row" data-open-competition="${escapeHtml(l.id)}">
+                    <td>
+                      <div class="team-inline">
+                        <span>${l.flag}</span>
+                        <strong>${escapeHtml(getLeagueDisplayName(l))}</strong>
+                      </div>
+                    </td>
+                    <td class="num">${tr.avgGoals}</td>
+                    <td class="num">${tr.over25Pct}%</td>
+                    <td class="num">${tr.bttsPct}%</td>
+                    <td class="num text-emerald"><strong>${bt.byRisk?.low?.hitRatePct ?? 0}%</strong></td>
+                    <td class="num text-sky"><strong>${bt.byRisk?.medium?.hitRatePct ?? 0}%</strong></td>
+                    <td class="num text-amber"><strong>${bt.byRisk?.high?.hitRatePct ?? 0}%</strong></td>
+                    <td class="num">${bt.evaluatedMatches}</td>
+                  </tr>
+                `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+async function openAccuracyView(pushHash = true, forceRefresh = false) {
+  state.matchPage = null;
+  state.teamPage = null;
+  state.activeView = 'accuracy';
+  if (pushHash && window.location.hash !== '#accuracy') {
+    window.history.pushState(null, '', '#accuracy');
+  }
+  syncMainViews();
+  renderAccuracyView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (!forceRefresh && state.accuracy.data) return;
+
+  state.accuracy.loading = true;
+  state.accuracy.error = null;
+  renderAccuracyView();
+
+  try {
+    const data = await fetchJson(`/api/backtest${forceRefresh ? '?refresh=1' : ''}`);
+    state.accuracy.data = data;
+    state.accuracy.loading = false;
+    renderAccuracyView();
+  } catch (err) {
+    state.accuracy.loading = false;
+    state.accuracy.error = err.message;
+    renderAccuracyView();
+  }
+}
+
+/* Team Profile Page */
+function renderTeamPage() {
+  const tp = state.teamPage;
+  const container = document.getElementById('team-page-container');
+  if (!tp || !container) return;
+
+  const backBar = `
+    <div class="mp-breadcrumb-bar">
+      <div class="mp-breadcrumb-left">
+        <button type="button" class="mp-back-btn" id="team-back-btn">${escapeHtml(t('teamBackBtn'))}</button>
+        ${
+          tp.data?.leagueMeta
+            ? `<span class="mp-crumb">⚽ ${escapeHtml(t('footballCrumb'))} &rsaquo; <button type="button" class="mp-crumb-link" data-open-competition="${escapeHtml(tp.data.leagueMeta.id)}">${escapeHtml(getLeagueDisplayName(tp.data.leagueMeta))}</button></span>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+
+  if (!tp.data) {
+    container.innerHTML = `${backBar}<div class="mp-card"><div class="loading-box">${escapeHtml(t('teamLoading'))}</div></div>`;
+    return;
+  }
+
+  if (tp.error) {
+    container.innerHTML = `${backBar}<div class="mp-card"><div class="empty-hint text-rose">${escapeHtml(t('teamError', { msg: tp.error }))}</div></div>`;
+    return;
+  }
+
+  const { team, leagueMeta, htStats, recentMatches, upcomingFixtures } = tp.data;
+  const displayLeague = leagueMeta ? getLeagueDisplayName(leagueMeta) : '';
+  const attPct = Math.round((team.ratings.attOverall || 1) * 100);
+  const defPct = Math.round((team.ratings.defOverall || 1) * 100);
+
+  container.innerHTML = `
+    ${backBar}
+    <div class="comp-hero-card" style="--comp-accent:${escapeHtml(leagueMeta?.accent || '#10b981')}">
+      <div class="comp-hero-top">
+        <div class="comp-hero-identity">
+          <div class="mp-team-logo-wrap" style="width:58px;height:58px;">
+            ${team.logo ? `<img src="${team.logo}" alt="${escapeHtml(team.name)}" />` : '<span>⚽</span>'}
+          </div>
+          <div>
+            <div class="comp-hero-badges">
+              ${team.rank ? `<span class="comp-active-pill">${escapeHtml(t('teamRankLabel', { rank: team.rank }))}</span>` : ''}
+              ${displayLeague ? `<span class="comp-country-tag">${leagueMeta.flag} ${escapeHtml(displayLeague)}</span>` : ''}
+            </div>
+            <h1 class="comp-hero-title">${escapeHtml(team.name)}</h1>
+            <div style="margin-top:6px;">${renderFormDots(team.form)}</div>
+          </div>
+        </div>
+        <div class="comp-hero-stats">
+          <div class="comp-stat-pill"><span class="mono">${team.overall.points}</span><span>${escapeHtml(t('thPts'))}</span></div>
+          <div class="comp-stat-pill"><span class="mono">${team.overall.ppg.toFixed(2)}</span><span>${escapeHtml(t('thPpg'))}</span></div>
+          <div class="comp-stat-pill"><span class="mono">${team.overall.over25Pct}%</span><span>${escapeHtml(t('thO25'))}</span></div>
+          <div class="comp-stat-pill"><span class="mono">${team.overall.bttsPct}%</span><span>${escapeHtml(t('thBtts'))}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-grid">
+      <div class="mp-card">
+        <div class="mp-card-header"><h3>${escapeHtml(t('venueSplitsTitle'))}</h3></div>
+        <div class="team-ratings-list">
+          <div class="team-rating-row">
+            <span>${escapeHtml(t('teamAttRating'))}</span>
+            <strong class="mono text-emerald">${attPct}%</strong>
+          </div>
+          <div class="team-rating-row">
+            <span>${escapeHtml(t('teamDefRating'))}</span>
+            <strong class="mono text-sky">${defPct}%</strong>
+          </div>
+          <div class="team-rating-row">
+            <span>${escapeHtml(t('homeTag'))} ${escapeHtml(t('thPpg'))} / ${escapeHtml(t('awayTag'))} ${escapeHtml(t('thPpg'))}</span>
+            <strong class="mono">${team.home.ppg.toFixed(2)} / ${team.away.ppg.toFixed(2)}</strong>
+          </div>
+          <div class="team-rating-row">
+            <span>${escapeHtml(t('statGoalsForAgst'))}</span>
+            <strong class="mono">${team.overall.avgGf} / ${team.overall.avgGa}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="mp-card">
+        <div class="mp-card-header"><h3>${escapeHtml(t('teamHtTitle'))}</h3></div>
+        <div class="trends-stats-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="trend-stat-box"><span>${escapeHtml(t('teamHtScored'))}</span><strong class="text-emerald">${htStats.htScoredPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('teamHtConceded'))}</span><strong class="text-rose">${htStats.htConcededPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('teamHtLeading'))}</span><strong>${htStats.htLeadingPct}%</strong></div>
+          <div class="trend-stat-box"><span>${escapeHtml(t('teamHtDraw'))}</span><strong>${htStats.htDrawPct}%</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mp-card">
+      <div class="mp-card-header"><h3>${escapeHtml(t('teamUpcomingTitle'))} (${upcomingFixtures.length})</h3></div>
+      ${
+        upcomingFixtures.length > 0
+          ? `<div class="compact-fixtures-list">${upcomingFixtures.map((fx) => renderFixtureRow(fx)).join('')}</div>`
+          : `<div class="empty-hint">${escapeHtml(t('teamNoUpcoming'))}</div>`
+      }
+    </div>
+
+    ${renderRecentMatchesBlock(
+      t('teamRecentTitle'),
+      (recentMatches || []).map((m) => {
+        const isHome = m.home.id === team.id;
+        const gf = isHome ? m.score.home : m.score.away;
+        const ga = isHome ? m.score.away : m.score.home;
+        return {
+          kickoffTs: m.kickoffTs,
+          competition: m.leagueName,
+          leagueShort: m.leagueShort,
+          homeName: m.home.name,
+          awayName: m.away.name,
+          homeLogo: m.home.logo,
+          awayLogo: m.away.logo,
+          homeGoals: m.score.home,
+          awayGoals: m.score.away,
+          result: gf > ga ? 'W' : gf === ga ? 'D' : 'L',
+        };
+      }),
+      team.name,
+    )}
+  `;
+}
+
+async function openTeamPage(teamId, leagueId = '', pushHash = true) {
+  if (pushHash) {
+    state.returnContext = state.matchPage
+      ? { type: 'match', eventId: state.matchPage.eventId, leagueId: state.matchPage.leagueId }
+      : state.activeView === 'competitions'
+        ? { type: 'competitions', leagueId: state.competitionPage?.leagueId || null }
+        : { type: state.activeView };
+  }
+  state.matchPage = null;
+  state.teamPage = { teamId, leagueId, data: null, error: null };
+
+  if (pushHash) {
+    const newHash = `#team=${encodeURIComponent(teamId)}${leagueId ? `&league=${encodeURIComponent(leagueId)}` : ''}`;
+    if (window.location.hash !== newHash) {
+      window.history.pushState(null, '', newHash);
+    }
+  }
+
+  syncMainViews();
+  renderTeamPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  try {
+    const data = await fetchJson(
+      `/api/team/${encodeURIComponent(teamId)}${leagueId ? `?leagueId=${encodeURIComponent(leagueId)}` : ''}`,
+    );
+    if (!state.teamPage || state.teamPage.teamId !== teamId) return;
+    state.teamPage.data = data;
+    renderTeamPage();
+  } catch (err) {
+    if (!state.teamPage || state.teamPage.teamId !== teamId) return;
+    state.teamPage.error = err.message;
+    state.teamPage.data = {};
+    renderTeamPage();
+  }
+}
+
+function closeTeamPage(updateHash = true) {
+  if (!state.teamPage) return;
+  state.teamPage = null;
+  const ctx = state.returnContext;
+  state.returnContext = null;
+  if (ctx?.type === 'match') {
+    openMatchPage(ctx.eventId, ctx.leagueId, updateHash);
+    return;
+  }
+  if (ctx?.type === 'competitions') {
+    if (ctx.leagueId) openCompetitionPage(ctx.leagueId, updateHash);
+    else openCompetitionsDirectory(updateHash);
+    return;
+  }
+  if (ctx?.type === 'accuracy') {
+    openAccuracyView(updateHash);
+    return;
+  }
+  if (updateHash && window.location.hash.startsWith('#team=')) {
+    window.history.pushState(null, '', window.location.pathname + window.location.search);
+  }
+  syncMainViews();
 }
 
 /* Match Page */
@@ -1568,10 +2398,10 @@ function renderSingleStandingsTable({ title, leagueMeta, standings, fx }) {
                   <tr class="${rowClass}">
                     <td class="mono">${row.rank}</td>
                     <td>
-                      <div class="team-inline">
+                      <button type="button" class="team-link-btn" data-open-team="${escapeHtml(row.id)}" data-team-league="${escapeHtml(leagueMeta?.id || '')}">
                         ${row.logo ? `<img class="team-logo" src="${row.logo}" alt="" />` : ''}
                         <strong>${escapeHtml(row.name)}</strong>
-                      </div>
+                      </button>
                     </td>
                     <td class="num">${row.overall.played}</td>
                     <td class="num">${row.overall.wins}</td>
@@ -1725,14 +2555,29 @@ function renderMatchModelSection(fx) {
 
       <div class="mp-card">
         <div class="mp-card-header"><h3>${escapeHtml(t('probBreakdownTitle'))}</h3></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+        <div class="market-breakdown-grid">
           ${marketRows
             .map(([key, prob]) => {
               const pct = (prob * 100).toFixed(1);
+              const fair = formatFairOdd(prob);
+              const inSlip = isPickInSlip(fx.eventId, key);
               return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;">
-                  <span>${escapeHtml(translateSelection(key, fx, key))}</span>
-                  <strong class="mono text-emerald">${pct}%</strong>
+                <div class="market-prob-card">
+                  <div class="market-prob-left">
+                    <span>${escapeHtml(translateSelection(key, fx, key))}</span>
+                    <div class="market-prob-nums">
+                      <strong class="mono text-emerald">${pct}%</strong>
+                      <span class="mono text-amber">@${fair}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm ${inSlip ? 'btn-primary' : ''}"
+                    data-add-market-slip="${escapeHtml(key)}"
+                    data-market-prob="${prob}"
+                  >
+                    ${escapeHtml(inSlip ? '✓' : '+')}
+                  </button>
                 </div>
               `;
             })
@@ -1834,13 +2679,13 @@ function renderMatchPage() {
 
     <div class="mp-hero-card">
       <div class="mp-hero-grid">
-        <div class="mp-team-box">
+        <button type="button" class="mp-team-box mp-team-btn" data-open-team="${escapeHtml(fx.home.id)}" data-team-league="${escapeHtml(fx.leagueId)}">
           <div class="mp-team-logo-wrap">
             ${fx.home.logo ? `<img src="${fx.home.logo}" alt="${escapeHtml(fx.home.name)}" />` : '<span>⚽</span>'}
           </div>
           <div class="mp-team-name">${escapeHtml(fx.home.name)}</div>
           ${homeRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: homeRank }))}</span>` : ''}
-        </div>
+        </button>
 
         <div class="mp-center-box">
           <div class="mp-kickoff-dt">${formatFullDateTime(fx.kickoffTs)}</div>
@@ -1853,13 +2698,13 @@ function renderMatchPage() {
           </div>
         </div>
 
-        <div class="mp-team-box">
+        <button type="button" class="mp-team-box mp-team-btn" data-open-team="${escapeHtml(fx.away.id)}" data-team-league="${escapeHtml(fx.leagueId)}">
           <div class="mp-team-logo-wrap">
             ${fx.away.logo ? `<img src="${fx.away.logo}" alt="${escapeHtml(fx.away.name)}" />` : '<span>⚽</span>'}
           </div>
           <div class="mp-team-name">${escapeHtml(fx.away.name)}</div>
           ${awayRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: awayRank }))}</span>` : ''}
-        </div>
+        </button>
       </div>
 
       <div class="mp-tabs">
@@ -1881,11 +2726,15 @@ function renderMatchPage() {
 
 async function openMatchPage(eventId, leagueId, pushHash = true) {
   if (pushHash) {
+    state.returnToTeam = state.teamPage
+      ? { teamId: state.teamPage.teamId, leagueId: state.teamPage.leagueId }
+      : null;
     state.returnToCompetitionId =
-      state.activeView === 'competitions'
+      !state.returnToTeam && state.activeView === 'competitions'
         ? state.competitionPage?.leagueId || '__dir__'
         : null;
   }
+  state.teamPage = null;
 
   state.matchPage = {
     eventId,
@@ -1924,8 +2773,15 @@ async function openMatchPage(eventId, leagueId, pushHash = true) {
 
 function closeMatchPage(updateHash = true) {
   if (!state.matchPage) return;
+  const returnTeam = state.returnToTeam;
   const returnCompId = state.returnToCompetitionId;
   state.matchPage = null;
+
+  if (returnTeam) {
+    state.returnToTeam = null;
+    openTeamPage(returnTeam.teamId, returnTeam.leagueId, updateHash);
+    return;
+  }
 
   if (returnCompId) {
     state.returnToCompetitionId = null;
@@ -1943,14 +2799,371 @@ function closeMatchPage(updateHash = true) {
   syncMainViews();
 }
 
+/* Custom Bet Slip & Saved Slips */
+function openSlipDrawer(tab = 'active') {
+  state.slipTab = tab;
+  state.slipDrawerOpen = true;
+  renderSlipDrawer();
+}
+
+function closeSlipDrawer() {
+  state.slipDrawerOpen = false;
+  renderSlipDrawer();
+}
+
+function togglePickInSlip(leg) {
+  const existingIdx = state.slip.findIndex(
+    (s) => s.eventId === leg.eventId && s.key === leg.key,
+  );
+  if (existingIdx >= 0) {
+    state.slip.splice(existingIdx, 1);
+  } else {
+    // Replace any other market on the same match to prevent conflicting parlay legs
+    state.slip = state.slip.filter((s) => s.eventId !== leg.eventId);
+    state.slip.push({
+      eventId: leg.eventId,
+      leagueId: leg.leagueId,
+      key: leg.key,
+      label: leg.label || leg.key,
+      prob: leg.prob,
+      probPct: Number((leg.prob * 100).toFixed(1)),
+      home: { name: leg.home.name, shortName: leg.home.shortName, logo: leg.home.logo || null },
+      away: { name: leg.away.name, shortName: leg.away.shortName, logo: leg.away.logo || null },
+      kickoffTs: leg.kickoffTs,
+      bookieOdd: '',
+    });
+  }
+  persistSlip();
+  if (state.slipDrawerOpen) renderSlipDrawer();
+  renderAccumulator();
+  if (state.matchPage) renderMatchPage();
+}
+
+function saveLegsToSavedSlips(legs, defaultLabel = null) {
+  if (!legs || legs.length === 0) return;
+  const combinedProb = legs.reduce((a, b) => a * b.prob, 1);
+  const entry = {
+    id: `slip_${Date.now()}`,
+    name: defaultLabel || t('slipDefaultName', { count: legs.length }),
+    createdAt: Date.now(),
+    combinedProbPct: Number((combinedProb * 100).toFixed(2)),
+    legs: legs.map((l) => ({
+      eventId: l.eventId,
+      leagueId: l.leagueId,
+      key: l.key,
+      label: l.label || l.key,
+      prob: l.prob,
+      probPct: Number((l.prob * 100).toFixed(1)),
+      home: { name: l.home.name, shortName: l.home.shortName },
+      away: { name: l.away.name, shortName: l.away.shortName },
+      kickoffTs: l.kickoffTs,
+      status: 'pending',
+      score: null,
+    })),
+  };
+  state.savedSlips.unshift(entry);
+  persistSavedSlips();
+  state.slipToast = t('slipSavedMsg');
+  setTimeout(() => {
+    state.slipToast = '';
+    if (state.slipDrawerOpen) renderSlipDrawer();
+  }, 2000);
+}
+
+async function checkSavedSlipsResults() {
+  if (state.savedSlips.length === 0 || state.slipChecking) return;
+  state.slipChecking = true;
+  renderSlipDrawer();
+
+  try {
+    const itemTokens = [];
+    for (const slip of state.savedSlips) {
+      for (const leg of slip.legs) {
+        if (leg.eventId && leg.leagueId) {
+          itemTokens.push(
+            `${encodeURIComponent(leg.eventId)}:${encodeURIComponent(leg.leagueId)}:${encodeURIComponent(leg.key)}`,
+          );
+        }
+      }
+    }
+    if (itemTokens.length > 0) {
+      const data = await fetchJson(`/api/check-results?items=${itemTokens.join(',')}`);
+      const resMap = new Map();
+      for (const r of data.results || []) {
+        resMap.set(`${r.eventId}:${r.key}`, r);
+      }
+      for (const slip of state.savedSlips) {
+        for (const leg of slip.legs) {
+          const hit = resMap.get(`${leg.eventId}:${leg.key}`);
+          if (hit) {
+            leg.status = hit.status;
+            leg.score = hit.score;
+          }
+        }
+      }
+      persistSavedSlips();
+    }
+  } catch {
+    // Keep existing statuses on error
+  } finally {
+    state.slipChecking = false;
+    if (state.slipDrawerOpen) renderSlipDrawer();
+  }
+}
+
+function renderSlipEvHtml() {
+  if (state.slip.length === 0) return '';
+  const combinedProb = state.slip.reduce((a, b) => a * b.prob, 1);
+  const legOddsComplete = state.slip.every((l) => Number(l.bookieOdd) > 1);
+  const effectiveOdd = legOddsComplete
+    ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+    : Number(state.slipBookieOdd);
+  const evMetrics = computeEvMetrics(combinedProb, effectiveOdd, state.slipStake);
+  if (!evMetrics) return '';
+  return `
+    <div class="slip-ev-results">
+      <div class="slip-summary-row">
+        <span>${escapeHtml(t('slipEvLabel'))}</span>
+        <strong class="mono ${evMetrics.isPositive ? 'text-emerald' : 'text-rose'}">${evMetrics.evPct > 0 ? '+' : ''}${evMetrics.evPct}%</strong>
+      </div>
+      <div class="slip-summary-row">
+        <span>${escapeHtml(t('slipKellyLabel'))}</span>
+        <strong class="mono text-sky">${evMetrics.quarterKellyPct}%</strong>
+      </div>
+      <div class="slip-summary-row">
+        <span>${escapeHtml(t('slipPotentialReturn'))}</span>
+        <strong class="mono">€${evMetrics.potentialReturn}</strong>
+      </div>
+    </div>
+  `;
+}
+
+function updateSlipEvSection() {
+  const wrap = document.getElementById('slip-ev-results-wrap');
+  if (wrap) wrap.innerHTML = renderSlipEvHtml();
+  const totalInput = document.getElementById('slip-total-odd-input');
+  if (totalInput && state.slip.length > 0) {
+    const legOddsComplete = state.slip.every((l) => Number(l.bookieOdd) > 1);
+    totalInput.disabled = legOddsComplete;
+    if (legOddsComplete) {
+      const prod = state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1);
+      totalInput.value = prod.toFixed(2);
+    }
+  }
+}
+
+function renderSlipDrawer() {
+  const backdrop = document.getElementById('slip-backdrop');
+  const drawer = document.getElementById('slip-drawer');
+  const content = document.getElementById('slip-drawer-content');
+  if (!backdrop || !drawer || !content) return;
+
+  backdrop.classList.toggle('hidden', !state.slipDrawerOpen);
+  drawer.classList.toggle('hidden', !state.slipDrawerOpen);
+  if (!state.slipDrawerOpen) return;
+
+  const activeTab = state.slipTab === 'saved' ? 'saved' : 'active';
+  const combinedProb = state.slip.length ? state.slip.reduce((a, b) => a * b.prob, 1) : 0;
+  const combinedPct = combinedProb ? (combinedProb * 100).toFixed(2) : '0.00';
+  const fairTotalOdd = formatFairOdd(combinedProb);
+
+  // If user entered per-leg odds on all legs, compute product; otherwise use slipBookieOdd
+  const legOddsComplete =
+    state.slip.length > 0 && state.slip.every((l) => Number(l.bookieOdd) > 1);
+  const effectiveOdd = legOddsComplete
+    ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+    : Number(state.slipBookieOdd);
+  const evMetrics = state.slip.length > 0 ? computeEvMetrics(combinedProb, effectiveOdd, state.slipStake) : null;
+
+  let bodyHtml = '';
+  if (activeTab === 'saved') {
+    bodyHtml = `
+      <div class="slip-saved-top">
+        <button type="button" id="slip-check-results-btn" class="btn btn-primary" ${state.slipChecking || state.savedSlips.length === 0 ? 'disabled' : ''}>
+          ${escapeHtml(state.slipChecking ? t('slipChecking') : t('slipCheckResults'))}
+        </button>
+      </div>
+      ${
+        state.savedSlips.length === 0
+          ? `<div class="empty-hint">${escapeHtml(t('slipNoSaved'))}</div>`
+          : state.savedSlips
+              .map((slip) => {
+                const allWon = slip.legs.every((l) => l.status === 'won' || l.status === 'push');
+                const anyLost = slip.legs.some((l) => l.status === 'lost');
+                const slipBadge = anyLost
+                  ? `<span class="slip-status lost">${escapeHtml(t('slipStatusLost'))}</span>`
+                  : allWon
+                    ? `<span class="slip-status won">${escapeHtml(t('slipStatusWon'))}</span>`
+                    : `<span class="slip-status pending">${escapeHtml(t('slipStatusPending'))}</span>`;
+                return `
+                  <div class="saved-slip-card">
+                    <div class="saved-slip-head">
+                      <div>
+                        <strong>${escapeHtml(slip.name)}</strong>
+                        <div class="muted" style="font-size:11px;">${escapeHtml(formatFullDateTime(slip.createdAt))} · ${slip.combinedProbPct}%</div>
+                      </div>
+                      ${slipBadge}
+                    </div>
+                    <div class="saved-slip-legs">
+                      ${slip.legs
+                        .map((leg) => {
+                          const statusKey =
+                            leg.status === 'won'
+                              ? 'slipStatusWon'
+                              : leg.status === 'lost'
+                                ? 'slipStatusLost'
+                                : leg.status === 'push'
+                                  ? 'slipStatusPush'
+                                  : 'slipStatusPending';
+                          return `
+                            <div class="saved-leg-row">
+                              <div class="saved-leg-info">
+                                <span>${escapeHtml(leg.home.shortName)} vs ${escapeHtml(leg.away.shortName)}</span>
+                                <small>${escapeHtml(translateSelection(leg.key, leg, leg.label))}</small>
+                              </div>
+                              <div class="saved-leg-status">
+                                ${leg.score ? `<span class="mono">${leg.score.home}-${leg.score.away}</span>` : ''}
+                                <span class="slip-status ${leg.status}">${escapeHtml(t(statusKey))}</span>
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                    <div class="saved-slip-actions">
+                      <button type="button" class="btn btn-sm" data-load-saved-slip="${slip.id}">${escapeHtml(t('slipLoadToDrawer'))}</button>
+                      <button type="button" class="btn btn-sm" data-delete-saved-slip="${slip.id}">${escapeHtml(t('slipDelete'))}</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+      }
+    `;
+  } else {
+    bodyHtml =
+      state.slip.length === 0
+        ? `<div class="empty-hint">${escapeHtml(t('slipEmpty'))}</div>`
+        : `
+          <div class="slip-legs-list">
+            ${state.slip
+              .map(
+                (leg, idx) => `
+              <div class="slip-leg-card">
+                <div class="slip-leg-top">
+                  <button type="button" class="slip-leg-match" data-open-match="${leg.eventId}" data-league="${leg.leagueId}">
+                    ${idx + 1}. ${escapeHtml(leg.home.name)} vs ${escapeHtml(leg.away.name)}
+                  </button>
+                  <button type="button" class="slip-remove-btn" data-remove-slip-leg="${leg.eventId}" aria-label="Remove">✕</button>
+                </div>
+                <div class="slip-leg-bottom">
+                  <div>
+                    <span class="pick-badge medium">${escapeHtml(translateSelection(leg.key, leg, leg.label))}</span>
+                    <div class="muted mono" style="font-size:11px;margin-top:4px;">${leg.probPct}% · @${formatFairOdd(leg.prob)}</div>
+                  </div>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1.01"
+                    class="slip-odd-input mono"
+                    data-slip-leg-odd="${leg.eventId}"
+                    value="${escapeHtml(leg.bookieOdd || '')}"
+                    placeholder="${escapeHtml(t('slipLegOddPlaceholder'))}"
+                  />
+                </div>
+              </div>
+            `,
+              )
+              .join('')}
+          </div>
+
+          <div class="slip-calc-box">
+            <div class="slip-summary-row">
+              <span>${escapeHtml(t('slipCombinedProb'))}</span>
+              <strong class="mono text-emerald">${combinedPct}%</strong>
+            </div>
+            <div class="slip-summary-row">
+              <span>${escapeHtml(t('slipFairOdd'))}</span>
+              <strong class="mono text-amber">@${fairTotalOdd}</strong>
+            </div>
+            <div class="slip-inputs-grid">
+              <label>
+                <span>${escapeHtml(t('slipBookieOddLabel'))}</span>
+                <input
+                  id="slip-total-odd-input"
+                  type="number"
+                  step="0.01"
+                  min="1.01"
+                  class="slip-odd-input mono"
+                  value="${escapeHtml(legOddsComplete ? effectiveOdd.toFixed(2) : state.slipBookieOdd)}"
+                  ${legOddsComplete ? 'disabled' : ''}
+                  placeholder="${escapeHtml(t('slipBookieOddPlaceholder'))}"
+                />
+              </label>
+              <label>
+                <span>${escapeHtml(t('slipStakeLabel'))}</span>
+                <input
+                  id="slip-stake-input"
+                  type="number"
+                  step="1"
+                  min="1"
+                  class="slip-odd-input mono"
+                  value="${escapeHtml(state.slipStake)}"
+                />
+              </label>
+            </div>
+            <div id="slip-ev-results-wrap">${renderSlipEvHtml()}</div>
+          </div>
+
+          <div class="slip-drawer-actions">
+            <button type="button" id="slip-save-btn" class="btn btn-primary">${escapeHtml(t('slipSave'))}</button>
+            <button type="button" id="slip-share-btn" class="btn">${escapeHtml(t('slipShare'))}</button>
+            <button type="button" id="slip-copy-btn" class="btn">${escapeHtml(t('slipCopy'))}</button>
+            <button type="button" id="slip-clear-btn" class="btn">${escapeHtml(t('slipClear'))}</button>
+          </div>
+        `;
+  }
+
+  content.innerHTML = `
+    <div class="slip-drawer-header">
+      <div>
+        <h2>${escapeHtml(t('slipTitle'))}</h2>
+        ${state.slipToast ? `<div class="text-emerald" style="font-size:12px;font-weight:700;">${escapeHtml(state.slipToast)}</div>` : ''}
+      </div>
+      <button type="button" id="slip-close-btn" class="btn btn-sm">✕</button>
+    </div>
+    <div class="segmented" style="width:100%;margin-bottom:14px;">
+      <button type="button" style="flex:1;" class="${activeTab === 'active' ? 'active' : ''}" data-slip-tab="active">${escapeHtml(t('slipTabActive'))} (${state.slip.length})</button>
+      <button type="button" style="flex:1;" class="${activeTab === 'saved' ? 'active' : ''}" data-slip-tab="saved">${escapeHtml(t('slipTabSaved'))} (${state.savedSlips.length})</button>
+    </div>
+    <div class="slip-drawer-body">${bodyHtml}</div>
+  `;
+}
+
 function handleHashRoute() {
   const h = window.location.hash || '';
+  if (h.startsWith('#slip=')) {
+    const decoded = decodeSlipShareHash(h);
+    if (decoded && decoded.length > 0) {
+      state.slip = decoded;
+      persistSlip();
+      openSlipDrawer('active');
+    }
+    return;
+  }
   if (h.startsWith('#match=')) {
     const params = new URLSearchParams(h.slice(1));
     const eventId = params.get('match');
     const leagueId = params.get('league') || getLeagueQueryParam();
     if (eventId && state.matchPage?.eventId !== eventId) {
       openMatchPage(eventId, leagueId, false);
+    }
+  } else if (h.startsWith('#team=')) {
+    const params = new URLSearchParams(h.slice(1));
+    const teamId = params.get('team');
+    const leagueId = params.get('league') || '';
+    if (teamId && state.teamPage?.teamId !== teamId) {
+      openTeamPage(teamId, leagueId, false);
     }
   } else if (h.startsWith('#competition=')) {
     const leagueId = decodeURIComponent(h.slice('#competition='.length));
@@ -1959,9 +3172,13 @@ function handleHashRoute() {
     }
   } else if (h === '#competitions') {
     openCompetitionsDirectory(false);
+  } else if (h === '#accuracy') {
+    openAccuracyView(false);
   } else {
     state.matchPage = null;
+    state.teamPage = null;
     state.returnToCompetitionId = null;
+    state.returnContext = null;
     state.activeView = 'home';
     state.competitionPage = null;
     syncMainViews();
@@ -1990,9 +3207,13 @@ function setupEventListeners() {
       } else {
         openCompetitionsDirectory(true);
       }
+    } else if (nav === 'accuracy') {
+      openAccuracyView(true);
     } else {
       state.matchPage = null;
+      state.teamPage = null;
       state.returnToCompetitionId = null;
+      state.returnContext = null;
       state.activeView = 'home';
       if (window.location.hash) {
         window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -2003,7 +3224,9 @@ function setupEventListeners() {
 
   document.getElementById('brand-home').addEventListener('click', () => {
     state.matchPage = null;
+    state.teamPage = null;
     state.returnToCompetitionId = null;
+    state.returnContext = null;
     state.activeView = 'home';
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -2011,11 +3234,21 @@ function setupEventListeners() {
     syncMainViews();
   });
 
+  document.getElementById('slip-toggle-btn').addEventListener('click', () => {
+    openSlipDrawer(state.slipTab);
+  });
+
+  document.getElementById('slip-backdrop').addEventListener('click', closeSlipDrawer);
+
   document.getElementById('refresh-btn').addEventListener('click', () => {
     if (state.matchPage) {
       openMatchPage(state.matchPage.eventId, state.matchPage.leagueId, false);
+    } else if (state.teamPage) {
+      openTeamPage(state.teamPage.teamId, state.teamPage.leagueId, false);
     } else if (state.activeView === 'competitions' && state.competitionPage) {
       openCompetitionPage(state.competitionPage.leagueId, false, true);
+    } else if (state.activeView === 'accuracy') {
+      openAccuracyView(false, true);
     } else {
       generateAccumulator(true);
     }
@@ -2141,6 +3374,45 @@ function setupEventListeners() {
     generateAccumulator();
   });
 
+  document.getElementById('market-focus-filter').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-focus]');
+    if (!btn) return;
+    state.marketFocus = btn.dataset.focus;
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    document.querySelectorAll('#market-focus-filter button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    generateAccumulator();
+  });
+
+  document.getElementById('min-quality-filter').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-quality]');
+    if (!btn) return;
+    state.minQuality = btn.dataset.quality;
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    document.querySelectorAll('#min-quality-filter button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    generateAccumulator();
+  });
+
+  document.getElementById('staggered-toggle').addEventListener('click', (e) => {
+    state.staggered = !state.staggered;
+    e.currentTarget.classList.toggle('btn-primary', state.staggered);
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    generateAccumulator();
+  });
+
+  document.getElementById('highlights-container').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-open-match]');
+    if (card) {
+      openMatchPage(card.dataset.openMatch, card.dataset.league);
+    }
+  });
+
   document.getElementById('generate-btn').addEventListener('click', () => {
     state.excludedIds = [];
     state.seedOffset = 0;
@@ -2158,12 +3430,63 @@ function setupEventListeners() {
   });
 
   document.getElementById('acca-container').addEventListener('click', async (e) => {
+    const lockBtn = e.target.closest('[data-lock-leg]');
+    if (lockBtn && state.accumulator) {
+      e.stopPropagation();
+      const evId = lockBtn.dataset.lockLeg;
+      if (state.lockedPicks.has(evId)) {
+        state.lockedPicks.delete(evId);
+      } else {
+        const pick = state.accumulator.picks.find((p) => p.eventId === evId);
+        if (pick) state.lockedPicks.set(evId, pick);
+      }
+      renderAccumulator();
+      return;
+    }
+
+    const addLegBtn = e.target.closest('[data-add-acca-leg]');
+    if (addLegBtn && state.accumulator) {
+      e.stopPropagation();
+      const evId = addLegBtn.dataset.addAccaLeg;
+      const pick = state.accumulator.picks.find((p) => p.eventId === evId);
+      if (pick) togglePickInSlip(pick);
+      return;
+    }
+
     const swapBtn = e.target.closest('[data-swap-leg]');
     if (swapBtn) {
       e.stopPropagation();
       const evId = swapBtn.dataset.swapLeg;
+      state.lockedPicks.delete(evId);
       if (!state.excludedIds.includes(evId)) state.excludedIds.push(evId);
       generateAccumulator();
+      return;
+    }
+
+    if (e.target.closest('#load-acca-slip-btn') && state.accumulator) {
+      state.slip = state.accumulator.picks.map((p) => ({
+        eventId: p.eventId,
+        leagueId: p.leagueId,
+        key: p.key,
+        label: p.label,
+        prob: p.prob,
+        probPct: p.probPct,
+        home: { name: p.home.name, shortName: p.home.shortName, logo: p.home.logo || null },
+        away: { name: p.away.name, shortName: p.away.shortName, logo: p.away.logo || null },
+        kickoffTs: p.kickoffTs,
+        bookieOdd: '',
+      }));
+      persistSlip();
+      openSlipDrawer('active');
+      return;
+    }
+
+    if (e.target.closest('#save-acca-btn') && state.accumulator) {
+      saveLegsToSavedSlips(
+        state.accumulator.picks,
+        `${t('accaTitle')} (${state.accumulator.actualCount} · ${getRiskLabel(state.accumulator.risk)})`,
+      );
+      openSlipDrawer('saved');
       return;
     }
 
@@ -2202,6 +3525,11 @@ function setupEventListeners() {
   });
 
   document.getElementById('competitions-container').addEventListener('click', (e) => {
+    const teamBtn = e.target.closest('[data-open-team]');
+    if (teamBtn) {
+      openTeamPage(teamBtn.dataset.openTeam, teamBtn.dataset.teamLeague || '');
+      return;
+    }
     const openCompBtn = e.target.closest('[data-open-competition]');
     if (openCompBtn) {
       openCompetitionPage(openCompBtn.dataset.openCompetition, true);
@@ -2266,9 +3594,60 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById('accuracy-container').addEventListener('click', (e) => {
+    const openCompBtn = e.target.closest('[data-open-competition]');
+    if (openCompBtn) {
+      openCompetitionPage(openCompBtn.dataset.openCompetition, true);
+    }
+  });
+
+  document.getElementById('team-page-container').addEventListener('click', (e) => {
+    if (e.target.closest('#team-back-btn')) {
+      closeTeamPage(true);
+      return;
+    }
+    const openCompBtn = e.target.closest('[data-open-competition]');
+    if (openCompBtn) {
+      openCompetitionPage(openCompBtn.dataset.openCompetition, true);
+      return;
+    }
+    const matchCard = e.target.closest('[data-open-match]');
+    if (matchCard) {
+      openMatchPage(matchCard.dataset.openMatch, matchCard.dataset.league);
+    }
+  });
+
   document.getElementById('match-page-container').addEventListener('click', (e) => {
     if (e.target.closest('#mp-back-btn')) {
       closeMatchPage(true);
+      return;
+    }
+    const teamBtn = e.target.closest('[data-open-team]');
+    if (teamBtn) {
+      openTeamPage(teamBtn.dataset.openTeam, teamBtn.dataset.teamLeague || '');
+      return;
+    }
+    const addMktBtn = e.target.closest('[data-add-market-slip]');
+    if (addMktBtn && state.matchPage) {
+      const data = state.matchPage.data || {};
+      const fx =
+        data.fixture ||
+        state.fixtures.find((f) => f.eventId === state.matchPage.eventId) ||
+        state.competitionPage?.data?.fixtures?.find((f) => f.eventId === state.matchPage.eventId);
+      if (fx) {
+        const key = addMktBtn.dataset.addMarketSlip;
+        const prob = Number(addMktBtn.dataset.marketProb);
+        togglePickInSlip({
+          eventId: fx.eventId,
+          leagueId: fx.leagueId,
+          key,
+          label: translateSelection(key, fx, key),
+          prob,
+          home: fx.home,
+          away: fx.away,
+          kickoffTs: fx.kickoffTs,
+        });
+      }
       return;
     }
     const openCompBtn = e.target.closest('[data-open-competition]');
@@ -2289,12 +3668,126 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById('slip-drawer-content').addEventListener('click', async (e) => {
+    if (e.target.closest('#slip-close-btn')) {
+      closeSlipDrawer();
+      return;
+    }
+    const tabBtn = e.target.closest('[data-slip-tab]');
+    if (tabBtn) {
+      state.slipTab = tabBtn.dataset.slipTab;
+      renderSlipDrawer();
+      return;
+    }
+    const rmBtn = e.target.closest('[data-remove-slip-leg]');
+    if (rmBtn) {
+      state.slip = state.slip.filter((l) => l.eventId !== rmBtn.dataset.removeSlipLeg);
+      persistSlip();
+      renderSlipDrawer();
+      renderAccumulator();
+      if (state.matchPage) renderMatchPage();
+      return;
+    }
+    const matchBtn = e.target.closest('[data-open-match]');
+    if (matchBtn) {
+      closeSlipDrawer();
+      openMatchPage(matchBtn.dataset.openMatch, matchBtn.dataset.league);
+      return;
+    }
+    if (e.target.closest('#slip-clear-btn')) {
+      state.slip = [];
+      state.slipBookieOdd = '';
+      persistSlip();
+      renderSlipDrawer();
+      renderAccumulator();
+      if (state.matchPage) renderMatchPage();
+      return;
+    }
+    if (e.target.closest('#slip-save-btn')) {
+      saveLegsToSavedSlips(state.slip);
+      state.slipTab = 'saved';
+      renderSlipDrawer();
+      return;
+    }
+    if (e.target.closest('#slip-share-btn')) {
+      const shareUrl = `${window.location.origin}${window.location.pathname}${encodeSlipShareHash(state.slip)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        state.slipToast = t('slipSharedMsg');
+        renderSlipDrawer();
+        setTimeout(() => {
+          state.slipToast = '';
+          if (state.slipDrawerOpen) renderSlipDrawer();
+        }, 2000);
+      } catch {}
+      return;
+    }
+    if (e.target.closest('#slip-copy-btn')) {
+      const combined = state.slip.reduce((a, b) => a * b.prob, 1);
+      const lines = [
+        `PitchEdge · ${t('slipTitle')} (${state.slip.length})`,
+        ...state.slip.map(
+          (l, i) => `${i + 1}. ${l.home.name} vs ${l.away.name} -> ${translateSelection(l.key, l, l.label)} (${l.probPct}% · @${formatFairOdd(l.prob)})`,
+        ),
+        `${t('slipCombinedProb')}: ${(combined * 100).toFixed(2)}% · ${t('slipFairOdd')}: @${formatFairOdd(combined)}`,
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+      } catch {}
+      return;
+    }
+    if (e.target.closest('#slip-check-results-btn')) {
+      checkSavedSlipsResults();
+      return;
+    }
+    const loadSavedBtn = e.target.closest('[data-load-saved-slip]');
+    if (loadSavedBtn) {
+      const found = state.savedSlips.find((s) => s.id === loadSavedBtn.dataset.loadSavedSlip);
+      if (found) {
+        state.slip = found.legs.map((l) => ({ ...l, bookieOdd: '' }));
+        state.slipTab = 'active';
+        persistSlip();
+        renderSlipDrawer();
+      }
+      return;
+    }
+    const delSavedBtn = e.target.closest('[data-delete-saved-slip]');
+    if (delSavedBtn) {
+      state.savedSlips = state.savedSlips.filter((s) => s.id !== delSavedBtn.dataset.deleteSavedSlip);
+      persistSavedSlips();
+      renderSlipDrawer();
+    }
+  });
+
+  document.getElementById('slip-drawer-content').addEventListener('input', (e) => {
+    if (e.target.dataset.slipLegOdd) {
+      const legId = e.target.dataset.slipLegOdd;
+      const leg = state.slip.find((l) => l.eventId === legId);
+      if (leg) {
+        leg.bookieOdd = e.target.value;
+        persistSlip();
+        updateSlipEvSection();
+      }
+      return;
+    }
+    if (e.target.id === 'slip-total-odd-input') {
+      state.slipBookieOdd = e.target.value;
+      updateSlipEvSection();
+      return;
+    }
+    if (e.target.id === 'slip-stake-input') {
+      state.slipStake = Math.max(1, Number(e.target.value) || 10);
+      updateSlipEvSection();
+    }
+  });
+
   window.addEventListener('hashchange', handleHashRoute);
 }
 
 async function init() {
   setupEventListeners();
   syncCountUI();
+  persistSlip();
   applyStaticTranslations();
 
   const data = await fetchJson('/api/leagues');

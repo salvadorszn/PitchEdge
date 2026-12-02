@@ -32,9 +32,15 @@
       <nav class="segmented main-nav" id="main-nav" aria-label="Main navigation">
         <button type="button" data-nav="home" class="active" data-i18n="navBuilder">Gerador</button>
         <button type="button" data-nav="competitions" data-i18n="navCompetitions">Competições</button>
+        <button type="button" data-nav="accuracy" data-i18n="navAccuracy">Precisão</button>
       </nav>
 
       <div class="topbar-right">
+        <button id="slip-toggle-btn" type="button" class="btn btn-slip-trigger">
+          <span data-i18n="slipBtnLabel">🧾 Boletim</span>
+          <span id="slip-count-badge" class="slip-count-badge mono">0</span>
+        </button>
+
         <button id="refresh-btn" class="btn btn-secondary" data-i18n="refreshBtn" data-i18n-title="refreshTitle" title="Atualizar jogos">
           ↻ Atualizar
         </button>
@@ -154,6 +160,34 @@
           </div>
         </div>
 
+        <!-- Smart Generator Filters -->
+        <div class="smart-filters-row">
+          <div class="smart-filter-group">
+            <span class="control-label" data-i18n="marketFocusLabel">Foco de Mercado</span>
+            <div class="segmented" id="market-focus-filter">
+              <button type="button" data-focus="all" class="active" data-i18n="focusAll">Todos</button>
+              <button type="button" data-focus="goals" data-i18n="focusGoals">Golos</button>
+              <button type="button" data-focus="result" data-i18n="focusResult">Resultado</button>
+            </div>
+          </div>
+
+          <div class="smart-filter-group">
+            <span class="control-label" data-i18n="sampleQualityLabel">Qualidade da Amostra</span>
+            <div class="segmented" id="min-quality-filter">
+              <button type="button" data-quality="all" class="active" data-i18n="qualAll">Todas</button>
+              <button type="button" data-quality="no_early" data-i18n="qualNoEarly">Sem Início Época</button>
+              <button type="button" data-quality="high" data-i18n="qualHigh">Só Ligas Top</button>
+            </div>
+          </div>
+
+          <div class="smart-filter-group">
+            <span class="control-label" data-i18n="scheduleSpacingLabel">Horários</span>
+            <button type="button" id="staggered-toggle" class="btn smart-toggle-btn" data-i18n="staggeredBtn">
+              ⏱ Jogos Sem Sobreposição
+            </button>
+          </div>
+        </div>
+
         <div class="builder-actions">
           <button type="button" id="generate-btn" class="btn btn-primary btn-lg" data-i18n="generateBtn">
             ✨ Gerar Aposta Múltipla
@@ -162,6 +196,11 @@
             ↻ Nova Combinação
           </button>
         </div>
+      </section>
+
+      <!-- Daily Statistical Highlights Strip -->
+      <section class="highlights-section hidden" id="highlights-section">
+        <div id="highlights-container"></div>
       </section>
 
       <!-- Generated Accumulator Output -->
@@ -197,11 +236,27 @@
       <div id="competitions-container"></div>
     </section>
 
+    <!-- Model Accuracy & Backtest View -->
+    <section id="accuracy-view" class="accuracy-view hidden">
+      <div id="accuracy-container"></div>
+    </section>
+
+    <!-- Team Profile View -->
+    <section id="team-page-view" class="team-page-view hidden">
+      <div id="team-page-container"></div>
+    </section>
+
     <!-- Dedicated Match Page View -->
     <section id="match-page-view" class="match-page-section hidden">
       <div id="match-page-container"></div>
     </section>
   </main>
+
+  <!-- Custom Bet Slip & Saved Slips Slide-over Drawer -->
+  <div id="slip-backdrop" class="slip-backdrop hidden"></div>
+  <aside id="slip-drawer" class="slip-drawer hidden" aria-label="Custom Bet Slip">
+    <div id="slip-drawer-content" class="slip-drawer-content"></div>
+  </aside>
 
   <script type="module" src="/app.js"></script>
 </body>

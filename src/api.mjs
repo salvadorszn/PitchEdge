@@ -4,7 +4,15 @@ import {
   buildLeagueStats,
   predictFixture,
   buildMultiAccumulator,
+  evaluateMarketOutcome,
+  computeLeagueTrends,
+  computeLeagueBacktest,
+  aggregateBacktestReports,
+  computeDailyHighlights,
 } from './analytics.mjs';
+
+const BACKTEST_TTL_MS = 5 * 60 * 1000;
+let cachedBacktest = null;
 
 export function sendJson(res, status, payload, cacheControl = 'no-store') {
   const body = JSON.stringify(payload);
@@ -80,6 +88,7 @@ function buildLeagueStandingsPayload(entry) {
       matchCount: entry.stats.matchCount,
       leagueAvgHomeGoals: entry.stats.leagueAvgHomeGoals,
       leagueAvgAwayGoals: entry.stats.leagueAvgAwayGoals,
+      trends: computeLeagueTrends(entry.data.results),
     },
     standings: formatStandingsRows(entry.stats.standings),
   };
@@ -219,10 +228,13 @@ export async function getFixturesWithPredictions({
 
   let standings = null;
   let leagueMeta = null;
+  let backtest = null;
   if (targetLeagues.length === 1 && leagueEntries.has(targetLeagues[0].id)) {
-    const built = buildLeagueStandingsPayload(leagueEntries.get(targetLeagues[0].id));
+    const entry = leagueEntries.get(targetLeagues[0].id);
+    const built = buildLeagueStandingsPayload(entry);
     standings = built.standings;
     leagueMeta = built.leagueMeta;
+    backtest = computeLeagueBacktest(entry.data.results);
   }
 
   let activeLeagues = null;
@@ -242,11 +254,198 @@ export async function getFixturesWithPredictions({
 
   return {
     fixtures: allFixtures,
+    highlights: computeDailyHighlights(allFixtures),
     standings,
     leagueMeta,
+    backtest,
     activeLeagues,
     errors,
     fetchedAt: Date.now(),
+  };
+}
+
+async function getGlobalBacktestReport(forceRefresh = false) {
+  if (
+    !forceRefresh &&
+    cachedBacktest &&
+    Date.now() - cachedBacktest.generatedAt < BACKTEST_TTL_MS
+  ) {
+    return cachedBacktest;
+  }
+
+  const { statsByLeague } = await buildDomesticPool(forceRefresh);
+  const perLeague = [];
+  const rawReports = [];
+
+  for (const [, entry] of statsByLeague.entries()) {
+    const league = entry.data.league;
+    const results = entry.data.results || [];
+    const backtest = computeLeagueBacktest(results);
+    const trends = computeLeagueTrends(results);
+    rawReports.push(backtest);
+    if (backtest.evaluatedMatches > 0 || trends.matchCount > 0) {
+      perLeague.push({
+        league,
+        trends,
+        backtest,
+      });
+    }
+  }
+
+  const summary = aggregateBacktestReports(rawReports);
+  cachedBacktest = {
+    summary,
+    leagues: perLeague,
+    generatedAt: Date.now(),
+  };
+  return cachedBacktest;
+}
+
+async function getTeamProfilePayload(teamId, leagueId, forceRefresh = false) {
+  const { pool, statsByLeague } = await buildDomesticPool(forceRefresh);
+  const extraIds = LEAGUES.filter((l) => l.isUefa).map((l) => l.id);
+  if (leagueId && LEAGUE_BY_ID.has(leagueId) && !statsByLeague.has(leagueId)) {
+    extraIds.push(leagueId);
+  }
+  const uniqueExtra = [...new Set(extraIds)];
+  const extraSettled = await mapWithConcurrency(uniqueExtra, 6, (id) =>
+    fetchLeagueData(id, { forceRefresh }),
+  );
+
+  const allEntries = new Map(statsByLeague);
+  for (const item of extraSettled) {
+    if (item.status !== 'fulfilled') continue;
+    const data = item.value;
+    const stats = buildLeagueStats(data.results);
+    allEntries.set(data.league.id, { data, stats });
+  }
+
+  let primaryEntry = null;
+  let primaryTeam = null;
+  if (leagueId && allEntries.has(leagueId)) {
+    const e = allEntries.get(leagueId);
+    if (e.stats.teams.has(teamId)) {
+      primaryEntry = e;
+      primaryTeam = e.stats.teams.get(teamId);
+    }
+  }
+  if (!primaryTeam) {
+    for (const [, entry] of statsByLeague.entries()) {
+      if (entry.stats.teams.has(teamId)) {
+        primaryEntry = entry;
+        primaryTeam = entry.stats.teams.get(teamId);
+        break;
+      }
+    }
+  }
+  if (!primaryTeam) {
+    for (const [, entry] of allEntries.entries()) {
+      if (entry.stats.teams.has(teamId)) {
+        primaryEntry = entry;
+        primaryTeam = entry.stats.teams.get(teamId);
+        break;
+      }
+    }
+  }
+  if (!primaryTeam || !primaryEntry) {
+    return null;
+  }
+
+  const nowMin = Date.now() - 30 * 60 * 1000;
+  const recentMatches = [];
+  const upcomingFixtures = [];
+  const seenRecent = new Set();
+  const seenUpcoming = new Set();
+
+  for (const [, entry] of allEntries.entries()) {
+    const { data, stats } = entry;
+    for (const m of data.results || []) {
+      if (!m.score) continue;
+      if (m.home.id !== teamId && m.away.id !== teamId) continue;
+      if (seenRecent.has(m.eventId)) continue;
+      seenRecent.add(m.eventId);
+      recentMatches.push(m);
+    }
+    for (const fx of data.fixtures || []) {
+      if (fx.kickoffTs < nowMin) continue;
+      if (fx.home.id !== teamId && fx.away.id !== teamId) continue;
+      if (seenUpcoming.has(fx.eventId)) continue;
+      seenUpcoming.add(fx.eventId);
+      const prediction = predictFixture(
+        fx,
+        stats,
+        data.league.isUefa || data.league.isCup ? pool : null,
+      );
+      upcomingFixtures.push({
+        ...fx,
+        prediction: {
+          xgHome: prediction.xgHome,
+          xgAway: prediction.xgAway,
+          xgTotal: prediction.xgTotal,
+          topScores: prediction.topScores,
+          probs: prediction.probs,
+          sampleQuality: prediction.sampleQuality,
+          homeForm: prediction.homeStats?.form?.slice(0, 5) || [],
+          awayForm: prediction.awayStats?.form?.slice(0, 5) || [],
+        },
+      });
+    }
+  }
+
+  recentMatches.sort((a, b) => b.kickoffTs - a.kickoffTs);
+  upcomingFixtures.sort((a, b) => a.kickoffTs - b.kickoffTs);
+
+  // Team HT/FT tendencies from finished matches
+  let htCount = 0;
+  let htScored = 0;
+  let htConceded = 0;
+  let htLeading = 0;
+  let htDraw = 0;
+  let htTrailing = 0;
+  for (const m of recentMatches) {
+    if (!Number.isFinite(m.score?.homeHt) || !Number.isFinite(m.score?.awayHt)) continue;
+    htCount += 1;
+    const isHome = m.home.id === teamId;
+    const gfHt = isHome ? m.score.homeHt : m.score.awayHt;
+    const gaHt = isHome ? m.score.awayHt : m.score.homeHt;
+    if (gfHt > 0) htScored += 1;
+    if (gaHt > 0) htConceded += 1;
+    if (gfHt > gaHt) htLeading += 1;
+    else if (gfHt === gaHt) htDraw += 1;
+    else htTrailing += 1;
+  }
+
+  const pct = (v) => (htCount ? Math.round((v / htCount) * 100) : 0);
+
+  return {
+    team: {
+      id: primaryTeam.id,
+      name: primaryTeam.name,
+      shortName: primaryTeam.shortName,
+      logo: primaryTeam.logo,
+      rank: primaryTeam.rank,
+      overall: primaryTeam.overall,
+      home: primaryTeam.home,
+      away: primaryTeam.away,
+      form: primaryTeam.form.slice(0, 6),
+      ratings: primaryTeam.ratings,
+    },
+    leagueMeta: {
+      ...primaryEntry.data.league,
+      matchCount: primaryEntry.stats.matchCount,
+      leagueAvgHomeGoals: primaryEntry.stats.leagueAvgHomeGoals,
+      leagueAvgAwayGoals: primaryEntry.stats.leagueAvgAwayGoals,
+    },
+    htStats: {
+      htCount,
+      htScoredPct: pct(htScored),
+      htConcededPct: pct(htConceded),
+      htLeadingPct: pct(htLeading),
+      htDrawPct: pct(htDraw),
+      htTrailingPct: pct(htTrailing),
+    },
+    recentMatches: recentMatches.slice(0, 12),
+    upcomingFixtures,
   };
 }
 
@@ -289,6 +488,9 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
     const count = Number(searchParams.get('count') || 5);
     const risk = searchParams.get('risk') || 'medium';
     const seedOffset = Math.max(0, Number(searchParams.get('seed') || 0));
+    const marketFocus = searchParams.get('marketFocus') || 'all';
+    const minQuality = searchParams.get('minQuality') || 'all';
+    const staggered = searchParams.get('staggered') === '1';
     const excludeParam = searchParams.get('exclude') || '';
     const excludeEventIds = excludeParam
       .split(',')
@@ -306,6 +508,9 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
       risk,
       excludeEventIds,
       seedOffset,
+      marketFocus,
+      minQuality,
+      staggered,
     });
 
     return sendJson(
@@ -314,12 +519,76 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
       {
         accumulator,
         fixtures: result.fixtures,
+        highlights: result.highlights,
         activeLeagues: result.activeLeagues,
         errors: result.errors,
         fetchedAt: result.fetchedAt,
       },
       getCacheHeader(300),
     );
+  }
+
+  if (pathname === '/api/backtest' && req.method === 'GET') {
+    const report = await getGlobalBacktestReport(forceRefresh);
+    return sendJson(res, 200, report, getCacheHeader(300));
+  }
+
+  if (pathname.startsWith('/api/team/') && req.method === 'GET') {
+    const teamId = decodeURIComponent(pathname.slice('/api/team/'.length));
+    const leagueId = searchParams.get('leagueId') || '';
+    const profile = await getTeamProfilePayload(teamId, leagueId, forceRefresh);
+    if (!profile) {
+      return sendJson(res, 404, { error: 'Team not found' }, 'no-store');
+    }
+    return sendJson(res, 200, profile, getCacheHeader(300));
+  }
+
+  if (pathname === '/api/check-results' && req.method === 'GET') {
+    const rawItems = searchParams.get('items') || '';
+    const parsedItems = rawItems
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const [eventId, leagueId, key] = entry.split(':').map((s) => decodeURIComponent(s || ''));
+        return { eventId, leagueId, key };
+      })
+      .filter((it) => it.eventId && it.leagueId);
+
+    const leagueIds = [...new Set(parsedItems.map((it) => it.leagueId).filter((id) => LEAGUE_BY_ID.has(id)))];
+    const settled = await mapWithConcurrency(leagueIds, 6, (id) =>
+      fetchLeagueData(id, { forceRefresh }),
+    );
+    const byLeague = new Map();
+    for (const item of settled) {
+      if (item.status === 'fulfilled') {
+        byLeague.set(item.value.league.id, item.value);
+      }
+    }
+
+    const results = parsedItems.map((it) => {
+      const data = byLeague.get(it.leagueId);
+      const match =
+        data?.results?.find((m) => m.eventId === it.eventId) ||
+        data?.fixtures?.find((m) => m.eventId === it.eventId);
+      if (!match || !match.score) {
+        return {
+          ...it,
+          status: 'pending',
+          score: null,
+        };
+      }
+      const outcome = it.key
+        ? evaluateMarketOutcome(it.key, match.score.home, match.score.away)
+        : null;
+      return {
+        ...it,
+        status: outcome || 'finished',
+        score: { home: match.score.home, away: match.score.away },
+      };
+    });
+
+    return sendJson(res, 200, { results, checkedAt: Date.now() }, 'no-store');
   }
 
   if (pathname.startsWith('/api/match/') && req.method === 'GET') {

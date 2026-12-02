@@ -5,6 +5,11 @@ import {
   buildLeagueStats,
   predictFixture,
   buildMultiAccumulator,
+  evaluateMarketOutcome,
+  computeLeagueTrends,
+  computeLeagueBacktest,
+  aggregateBacktestReports,
+  computeDailyHighlights,
 } from '../src/analytics.mjs';
 import { LEAGUES } from '../src/leagues.mjs';
 
@@ -209,4 +214,118 @@ test('Vercel api/index handler routes rewritten paths and sets CDN cache headers
   assert.equal(leagues.statusCode, 200);
   assert.equal(leagues.json.leagues.length, 36);
   assert.ok(leagues.headers['Cache-Control'].includes('s-maxage=3600'));
+});
+
+test('evaluateMarketOutcome settles 1X2, DC, DNB, O/U, and BTTS accurately', () => {
+  assert.equal(evaluateMarketOutcome('1x2:1', 2, 1), 'won');
+  assert.equal(evaluateMarketOutcome('1x2:X', 2, 2), 'won');
+  assert.equal(evaluateMarketOutcome('1x2:2', 2, 1), 'lost');
+  assert.equal(evaluateMarketOutcome('dc:1X', 1, 1), 'won');
+  assert.equal(evaluateMarketOutcome('dc:X2', 2, 0), 'lost');
+  assert.equal(evaluateMarketOutcome('dnb:1', 1, 1), 'push');
+  assert.equal(evaluateMarketOutcome('dnb:2', 0, 2), 'won');
+  assert.equal(evaluateMarketOutcome('ou:over25', 2, 1), 'won');
+  assert.equal(evaluateMarketOutcome('ou:under25', 1, 1), 'won');
+  assert.equal(evaluateMarketOutcome('ou:over35', 2, 1), 'lost');
+  assert.equal(evaluateMarketOutcome('btts:yes', 1, 2), 'won');
+  assert.equal(evaluateMarketOutcome('btts:no', 3, 0), 'won');
+});
+
+test('computeLeagueTrends, walk-forward backtest, smart filters, and daily highlights', () => {
+  const results = [];
+  const teams = [
+    ['t1', 'Alpha'],
+    ['t2', 'Beta'],
+    ['t3', 'Gamma'],
+    ['t4', 'Delta'],
+  ];
+  let idx = 0;
+  for (let round = 1; round <= 8; round++) {
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = 0; j < teams.length; j++) {
+        if (i === j) continue;
+        idx += 1;
+        const hg = (i + round) % 3 === 0 ? 3 : 1;
+        const ag = (j + round) % 2 === 0 ? 1 : 0;
+        results.push({
+          eventId: `m${idx}`,
+          kickoffTs: Date.now() - (100 - idx) * 86400000,
+          kickoffIso: new Date(Date.now() - (100 - idx) * 86400000).toISOString(),
+          round: `Round ${round}`,
+          isQualification: false,
+          home: { id: teams[i][0], name: teams[i][1], shortName: teams[i][1].slice(0, 3).toUpperCase() },
+          away: { id: teams[j][0], name: teams[j][1], shortName: teams[j][1].slice(0, 3).toUpperCase() },
+          score: { home: hg, away: ag, homeHt: ag > hg ? 1 : 0, awayHt: ag > 0 ? 1 : 0 },
+        });
+      }
+    }
+  }
+
+  const trends = computeLeagueTrends(results);
+  assert.equal(trends.matchCount, results.length);
+  assert.equal(trends.homeWinPct + trends.drawPct + trends.awayWinPct, 100);
+  assert.equal(trends.htMatchCount, results.length);
+
+  const bt = computeLeagueBacktest(results, { minPriorMatches: 12 });
+  assert.ok(bt.evaluatedMatches > 0);
+  assert.ok(bt.byRisk.low.settled > 0);
+  const agg = aggregateBacktestReports([bt, bt]);
+  assert.equal(agg.evaluatedMatches, bt.evaluatedMatches * 2);
+
+  const stats = buildLeagueStats(results);
+  const now = Date.now();
+  const mkFx = (eventId, hIdx, aIdx, hoursAhead) => {
+    const fx = {
+      eventId,
+      leagueId: 'premier-league',
+      leagueName: 'Premier League',
+      leagueShort: 'EPL',
+      leagueFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+      country: 'England',
+      round: 'Round 9',
+      kickoffTs: now + hoursAhead * 3600000,
+      kickoffIso: new Date(now + hoursAhead * 3600000).toISOString(),
+      home: { id: teams[hIdx][0], name: teams[hIdx][1], shortName: teams[hIdx][1].slice(0, 3).toUpperCase() },
+      away: { id: teams[aIdx][0], name: teams[aIdx][1], shortName: teams[aIdx][1].slice(0, 3).toUpperCase() },
+    };
+    fx.prediction = predictFixture(fx, stats);
+    return fx;
+  };
+
+  const fixtures = [
+    mkFx('u1', 0, 1, 2),
+    mkFx('u2', 1, 2, 2.5),
+    mkFx('u3', 2, 3, 5),
+    mkFx('u4', 3, 0, 8),
+  ];
+
+  const goalsOnly = buildMultiAccumulator(fixtures, {
+    count: 3,
+    risk: 'medium',
+    marketFocus: 'goals',
+  });
+  assert.ok(goalsOnly.picks.every((p) => p.key.startsWith('ou:') || p.key.startsWith('btts:')));
+
+  const resultOnly = buildMultiAccumulator(fixtures, {
+    count: 3,
+    risk: 'medium',
+    marketFocus: 'result',
+  });
+  assert.ok(
+    resultOnly.picks.every(
+      (p) => p.key.startsWith('1x2:') || p.key.startsWith('dc:') || p.key.startsWith('dnb:'),
+    ),
+  );
+
+  const staggeredAcca = buildMultiAccumulator(fixtures, {
+    count: 4,
+    risk: 'medium',
+    staggered: true,
+  });
+  // u1 (2h) and u2 (2.5h) overlap, so at most 3 non-overlapping picks
+  assert.equal(staggeredAcca.actualCount, 3);
+
+  const highlights = computeDailyHighlights(fixtures);
+  assert.equal(highlights.length, 4);
+  assert.equal(new Set(highlights.map((h) => h.fixture.eventId)).size, 4);
 });
