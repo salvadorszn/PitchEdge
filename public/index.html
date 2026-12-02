@@ -29,6 +29,11 @@
         </div>
       </div>
 
+      <nav class="segmented main-nav" id="main-nav" aria-label="Main navigation">
+        <button type="button" data-nav="home" class="active" data-i18n="navBuilder">Gerador</button>
+        <button type="button" data-nav="competitions" data-i18n="navCompetitions">Competições</button>
+      </nav>
+
       <div class="topbar-right">
         <button id="refresh-btn" class="btn btn-secondary" data-i18n="refreshBtn" data-i18n-title="refreshTitle" title="Atualizar jogos">
           ↻ Atualizar
@@ -186,6 +191,11 @@
         </div>
       </section>
     </div>
+
+    <!-- Competitions Explorer View -->
+    <section id="competitions-view" class="competitions-view hidden">
+      <div id="competitions-container"></div>
+    </section>
 
     <!-- Dedicated Match Page View -->
     <section id="match-page-view" class="match-page-section hidden">

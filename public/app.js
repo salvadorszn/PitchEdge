@@ -116,6 +116,39 @@ const I18N = {
     statLast5Form: 'Forma (Últimos 5)',
     probBreakdownTitle: 'Probabilidades Estatísticas por Mercado',
     formLetters: { W: 'V', D: 'E', L: 'D' },
+    navBuilder: 'Gerador',
+    navCompetitions: 'Competições',
+    backToCompetition: '← Voltar à Competição',
+    compDirTitle: 'Explorar Competições',
+    compDirSub: 'Escolha qualquer competição para consultar todos os próximos jogos, previsões e classificação.',
+    compSearchPlaceholder: 'Pesquisar competição ou país...',
+    compOnlyActive: 'Com jogos (7d)',
+    compAllFilter: 'Todas',
+    compGroupTop5: 'Top 5 Ligas',
+    compGroupOther: 'Outras 1ªs Ligas',
+    compGroupSecond: '2ªs Divisões',
+    compGroupUefa: 'Competições UEFA',
+    compGroupCups: 'Taças Nacionais',
+    compGroupInternational: 'Seleções',
+    compMatches7d: '{count} jogos (7d)',
+    compViewMatches: 'Ver próximos jogos →',
+    compNoneMatch: 'Nenhuma competição corresponde ao filtro.',
+    compBackToAll: '← Todas as Competições',
+    compCrumb: 'Competições',
+    compSwitchPlaceholder: 'Mudar competição...',
+    compTabNextMatches: 'Próximos Jogos',
+    compTabStandings: 'Classificação',
+    compLoading: 'A carregar próximos jogos e classificação da competição...',
+    compLoadError: 'Erro ao carregar competição: {msg}',
+    compWindowAll: 'Todos os Próximos',
+    compWindow7d: 'Próx. 7 Dias',
+    compWindow2d: '+2 Dias',
+    compWindow0d: 'Hoje',
+    compMatchSearchPlaceholder: 'Filtrar equipa...',
+    compNoUpcoming: 'Sem próximos jogos agendados nesta janela para esta competição.',
+    compTotalUpcoming: '{count} próximos jogos',
+    compAvgGoals: 'Média {avg} golos/jogo',
+    compPlayedSample: '{count} jogos analisados',
   },
   en: {
     pageTitle: 'PitchEdge — Multi-Bet Statistical Builder',
@@ -234,6 +267,39 @@ const I18N = {
     statLast5Form: 'Last 5 Form',
     probBreakdownTitle: 'Statistical Probabilities by Market',
     formLetters: { W: 'W', D: 'D', L: 'L' },
+    navBuilder: 'Builder',
+    navCompetitions: 'Competitions',
+    backToCompetition: '← Back to Competition',
+    compDirTitle: 'Browse Competitions',
+    compDirSub: 'Select any competition to inspect upcoming matches, statistical projections, and league standings.',
+    compSearchPlaceholder: 'Search competition or country...',
+    compOnlyActive: 'Active (7d)',
+    compAllFilter: 'All',
+    compGroupTop5: 'Top 5 Leagues',
+    compGroupOther: 'Other 1st Tiers',
+    compGroupSecond: '2nd Divisions',
+    compGroupUefa: 'UEFA Competitions',
+    compGroupCups: 'Domestic Cups',
+    compGroupInternational: 'International',
+    compMatches7d: '{count} matches (7d)',
+    compViewMatches: 'View next matches →',
+    compNoneMatch: 'No competitions match your filter.',
+    compBackToAll: '← All Competitions',
+    compCrumb: 'Competitions',
+    compSwitchPlaceholder: 'Switch competition...',
+    compTabNextMatches: 'Next Matches',
+    compTabStandings: 'Standings',
+    compLoading: 'Loading competition schedule and standings...',
+    compLoadError: 'Failed to load competition: {msg}',
+    compWindowAll: 'All Upcoming',
+    compWindow7d: 'Next 7 Days',
+    compWindow2d: '+2 Days',
+    compWindow0d: 'Today',
+    compMatchSearchPlaceholder: 'Filter team...',
+    compNoUpcoming: 'No upcoming matches scheduled in this window for this competition.',
+    compTotalUpcoming: '{count} upcoming matches',
+    compAvgGoals: 'Avg {avg} goals/match',
+    compPlayedSample: '{count} matches analyzed',
   },
 };
 
@@ -265,8 +331,45 @@ const LEAGUE_NAMES_PT = {
   'ofc-nations-cup': 'Taça das Nações OFC',
 };
 
+const COUNTRY_NAMES_PT = {
+  England: 'Inglaterra',
+  Spain: 'Espanha',
+  Germany: 'Alemanha',
+  Italy: 'Itália',
+  France: 'França',
+  Portugal: 'Portugal',
+  Netherlands: 'Países Baixos',
+  Belgium: 'Bélgica',
+  Austria: 'Áustria',
+  'Saudi Arabia': 'Arábia Saudita',
+  Europe: 'Europa',
+  World: 'Mundo',
+  'South America': 'América do Sul',
+  Africa: 'África',
+  Asia: 'Ásia',
+  'North & Central America': 'América do Norte e Central',
+  Oceania: 'Oceânia',
+};
+
+function getCountryDisplayName(country) {
+  if (!country) return '';
+  if (state.lang === 'pt' && COUNTRY_NAMES_PT[country]) {
+    return COUNTRY_NAMES_PT[country];
+  }
+  return country;
+}
+
+function formatRoundLabel(round) {
+  if (!round) return '';
+  if (state.lang === 'pt') {
+    return round.replace(/^Round\s+/i, 'Jornada ');
+  }
+  return round;
+}
+
 const state = {
   lang: 'pt',
+  activeView: 'home', // 'home' | 'competitions'
   allLeagues: [],
   leagues: [], // active competitions with matches in next 7 days
   selectedLeagues: new Set(),
@@ -282,7 +385,12 @@ const state = {
   fixtures: [],
   loading: false,
   statusState: { key: 'statusConnecting', isLoading: false, params: {} },
+  compSearch: '',
+  compGroup: 'all',
+  compOnlyActive: false,
+  competitionPage: null,
   matchPage: null,
+  returnToCompetitionId: null,
 };
 
 try {
@@ -466,6 +574,7 @@ function setLanguage(lang) {
   applyStaticTranslations();
   renderAccumulator();
   renderFixtures();
+  if (state.activeView === 'competitions') renderCompetitionsView();
   if (state.matchPage) renderMatchPage();
 }
 
@@ -679,6 +788,58 @@ function renderAccumulator() {
   `;
 }
 
+function renderFixtureRow(fx, { showLeague = true, showRound = false } = {}) {
+  const leagueObj = findLeague(fx.leagueId);
+  const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
+  const p = fx.prediction.probs;
+  const subLabel = showRound
+    ? formatRoundLabel(fx.round) || fx.stage || displayLeague
+    : `${fx.leagueFlag} ${displayLeague}`;
+  return `
+    <article class="compact-fixture-row" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
+      <div class="cf-meta">
+        <span class="cf-time">${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</span>
+        ${showLeague || showRound ? `<span class="cf-sub">${showLeague ? fx.leagueFlag + ' ' : ''}${escapeHtml(subLabel)}</span>` : ''}
+      </div>
+      <div class="cf-teams">
+        <div class="cf-team-row">
+          <div class="team-inline">
+            ${fx.home.logo ? `<img class="team-logo" src="${fx.home.logo}" alt="" loading="lazy" />` : ''}
+            <span class="cf-team-name">${escapeHtml(fx.home.name)}</span>
+          </div>
+          ${renderFormDots(fx.prediction.homeForm)}
+        </div>
+        <div class="cf-team-row">
+          <div class="team-inline">
+            ${fx.away.logo ? `<img class="team-logo" src="${fx.away.logo}" alt="" loading="lazy" />` : ''}
+            <span class="cf-team-name">${escapeHtml(fx.away.name)}</span>
+          </div>
+          ${renderFormDots(fx.prediction.awayForm)}
+        </div>
+      </div>
+      <div class="cf-probs">
+        <div style="display:flex;justify-content:space-between;">
+          <span>xG</span>
+          <strong class="text-sky">${fx.prediction.xgHome} – ${fx.prediction.xgAway}</strong>
+        </div>
+        <div class="prob-bar">
+          <div class="prob-seg-1" style="width:${(p['1'] * 100).toFixed(1)}%"></div>
+          <div class="prob-seg-x" style="width:${(p.X * 100).toFixed(1)}%"></div>
+          <div class="prob-seg-2" style="width:${(p['2'] * 100).toFixed(1)}%"></div>
+        </div>
+        <div class="prob-labels">
+          <span>${Math.round(p['1'] * 100)}%</span>
+          <span>${Math.round(p.X * 100)}%</span>
+          <span>${Math.round(p['2'] * 100)}%</span>
+        </div>
+      </div>
+      <div>
+        <span class="btn btn-sm">→</span>
+      </div>
+    </article>
+  `;
+}
+
 function renderFixtures() {
   const container = document.getElementById('fixtures-container');
   if (state.loading && state.fixtures.length === 0) {
@@ -699,56 +860,7 @@ function renderFixtures() {
     return;
   }
 
-  container.innerHTML = list
-    .map((fx) => {
-      const leagueObj = findLeague(fx.leagueId);
-      const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
-      const p = fx.prediction.probs;
-      return `
-        <article class="compact-fixture-row" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
-          <div class="cf-meta">
-            <span class="cf-time">${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</span>
-            <span>${fx.leagueFlag} ${escapeHtml(displayLeague)}</span>
-          </div>
-          <div class="cf-teams">
-            <div class="cf-team-row">
-              <div class="team-inline">
-                ${fx.home.logo ? `<img class="team-logo" src="${fx.home.logo}" alt="" loading="lazy" />` : ''}
-                <span class="cf-team-name">${escapeHtml(fx.home.name)}</span>
-              </div>
-              ${renderFormDots(fx.prediction.homeForm)}
-            </div>
-            <div class="cf-team-row">
-              <div class="team-inline">
-                ${fx.away.logo ? `<img class="team-logo" src="${fx.away.logo}" alt="" loading="lazy" />` : ''}
-                <span class="cf-team-name">${escapeHtml(fx.away.name)}</span>
-              </div>
-              ${renderFormDots(fx.prediction.awayForm)}
-            </div>
-          </div>
-          <div class="cf-probs">
-            <div style="display:flex;justify-content:space-between;">
-              <span>xG</span>
-              <strong class="text-sky">${fx.prediction.xgHome} – ${fx.prediction.xgAway}</strong>
-            </div>
-            <div class="prob-bar">
-              <div class="prob-seg-1" style="width:${(p['1'] * 100).toFixed(1)}%"></div>
-              <div class="prob-seg-x" style="width:${(p.X * 100).toFixed(1)}%"></div>
-              <div class="prob-seg-2" style="width:${(p['2'] * 100).toFixed(1)}%"></div>
-            </div>
-            <div class="prob-labels">
-              <span>${Math.round(p['1'] * 100)}%</span>
-              <span>${Math.round(p.X * 100)}%</span>
-              <span>${Math.round(p['2'] * 100)}%</span>
-            </div>
-          </div>
-          <div>
-            <span class="btn btn-sm">→</span>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  container.innerHTML = list.map((fx) => renderFixtureRow(fx)).join('');
 }
 
 async function generateAccumulator(forceRefresh = false) {
@@ -802,6 +914,9 @@ async function generateAccumulator(forceRefresh = false) {
     setStatus('statusReady', false, { count: state.fixtures.length });
     renderAccumulator();
     renderFixtures();
+    if (state.activeView === 'competitions' && !state.competitionPage) {
+      renderCompetitionsView();
+    }
   } catch (err) {
     state.loading = false;
     setStatus('statusError', false, { msg: err.message });
@@ -810,12 +925,480 @@ async function generateAccumulator(forceRefresh = false) {
   }
 }
 
-/* Match Page */
+/* Main Navigation & Views */
 function syncMainViews() {
   const inMatch = Boolean(state.matchPage);
-  document.getElementById('home-view').classList.toggle('hidden', inMatch);
+  const inCompetitions = !inMatch && state.activeView === 'competitions';
+  const inHome = !inMatch && state.activeView !== 'competitions';
+
+  document.getElementById('home-view').classList.toggle('hidden', !inHome);
+  document.getElementById('competitions-view').classList.toggle('hidden', !inCompetitions);
   document.getElementById('match-page-view').classList.toggle('hidden', !inMatch);
+
+  document.querySelectorAll('#main-nav button[data-nav]').forEach((btn) => {
+    const isActive = !inMatch && btn.dataset.nav === state.activeView;
+    btn.classList.toggle('active', isActive);
+  });
 }
+
+/* Competitions Explorer */
+const COMPETITION_GROUPS = [
+  { id: 'top5', labelKey: 'compGroupTop5' },
+  { id: 'other-european', labelKey: 'compGroupOther' },
+  { id: 'second-tier', labelKey: 'compGroupSecond' },
+  { id: 'uefa', labelKey: 'compGroupUefa' },
+  { id: 'cups', labelKey: 'compGroupCups' },
+  { id: 'international', labelKey: 'compGroupInternational' },
+];
+
+function getActiveCountMap() {
+  const map = new Map();
+  for (const l of state.leagues) {
+    if (l.count7d) map.set(l.id, l.count7d);
+  }
+  return map;
+}
+
+function getFilteredCompetitions() {
+  const q = state.compSearch.trim().toLowerCase();
+  const activeMap = getActiveCountMap();
+  return state.allLeagues.filter((l) => {
+    if (state.compGroup !== 'all' && l.group !== state.compGroup) return false;
+    if (state.compOnlyActive && !activeMap.has(l.id)) return false;
+    if (!q) return true;
+    const display = getLeagueDisplayName(l).toLowerCase();
+    const countryDisp = getCountryDisplayName(l.country).toLowerCase();
+    const hay = `${display} ${l.name} ${l.shortName} ${l.country} ${countryDisp}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderCompetitionGrid() {
+  const gridContainer = document.getElementById('comp-dir-grid');
+  if (!gridContainer) return;
+
+  const list = getFilteredCompetitions();
+  if (list.length === 0) {
+    gridContainer.innerHTML = `<div class="card"><div class="empty-hint">${escapeHtml(t('compNoneMatch'))}</div></div>`;
+    return;
+  }
+
+  const activeMap = getActiveCountMap();
+  const groupSections = [];
+  for (const grp of COMPETITION_GROUPS) {
+    const items = list.filter((l) => l.group === grp.id);
+    if (items.length === 0) continue;
+    groupSections.push(`
+      <div class="comp-group-block">
+        <div class="comp-group-header">
+          <h3>${escapeHtml(t(grp.labelKey))}</h3>
+          <span class="comp-group-count mono">${items.length}</span>
+        </div>
+        <div class="comp-cards-grid">
+          ${items
+            .map((l) => {
+              const count7d = activeMap.get(l.id) || 0;
+              return `
+                <button
+                  type="button"
+                  class="comp-card ${count7d > 0 ? 'has-active' : ''}"
+                  data-open-competition="${l.id}"
+                  style="--comp-accent:${escapeHtml(l.accent || '#10b981')}"
+                >
+                  <div class="comp-card-top">
+                    <span class="comp-flag">${l.flag}</span>
+                    <span class="comp-short mono">${escapeHtml(l.shortName)}</span>
+                  </div>
+                  <div class="comp-card-name">${escapeHtml(getLeagueDisplayName(l))}</div>
+                  <div class="comp-card-country">${escapeHtml(getCountryDisplayName(l.country))}</div>
+                  <div class="comp-card-footer">
+                    ${
+                      count7d > 0
+                        ? `<span class="comp-active-pill">${escapeHtml(t('compMatches7d', { count: count7d }))}</span>`
+                        : `<span class="comp-view-hint">${escapeHtml(t('compViewMatches'))}</span>`
+                    }
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `);
+  }
+
+  gridContainer.innerHTML = groupSections.join('');
+}
+
+function renderCompetitionDirectory() {
+  const container = document.getElementById('competitions-container');
+  if (!container) return;
+
+  const filterButtons = [
+    { id: 'all', label: t('compAllFilter') },
+    ...COMPETITION_GROUPS.map((g) => ({ id: g.id, label: t(g.labelKey) })),
+  ];
+
+  container.innerHTML = `
+    <section class="card comp-dir-header">
+      <div class="section-header-row">
+        <div>
+          <h1>${escapeHtml(t('compDirTitle'))}</h1>
+          <p class="muted">${escapeHtml(t('compDirSub'))}</p>
+        </div>
+        <div class="comp-dir-controls">
+          <input
+            id="comp-search"
+            type="search"
+            class="search-input"
+            value="${escapeHtml(state.compSearch)}"
+            placeholder="${escapeHtml(t('compSearchPlaceholder'))}"
+          />
+          <button
+            type="button"
+            id="comp-only-active-btn"
+            class="btn ${state.compOnlyActive ? 'btn-primary' : ''}"
+          >
+            ${escapeHtml(t('compOnlyActive'))}
+          </button>
+        </div>
+      </div>
+      <div class="comp-group-pills" id="comp-group-pills">
+        ${filterButtons
+          .map(
+            (b) => `
+              <button
+                type="button"
+                class="comp-pill ${state.compGroup === b.id ? 'active' : ''}"
+                data-comp-group="${b.id}"
+              >
+                ${escapeHtml(b.label)}
+              </button>
+            `,
+          )
+          .join('')}
+      </div>
+    </section>
+    <div id="comp-dir-grid" class="comp-dir-grid"></div>
+  `;
+
+  renderCompetitionGrid();
+}
+
+function formatCompetitionDateHeading(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const locale = state.lang === 'pt' ? 'pt-PT' : 'en-GB';
+  const dateLabel = d.toLocaleDateString(locale, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  });
+  if (d.toDateString() === now.toDateString()) {
+    return `${t('today')} · ${dateLabel}`;
+  }
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  if (d.toDateString() === tomorrow.toDateString()) {
+    return `${t('tomorrow')} · ${dateLabel}`;
+  }
+  return dateLabel;
+}
+
+function getCompetitionWindowFixtures(cp) {
+  const fixtures = cp.data?.fixtures || [];
+  const now = Date.now();
+  const minTs = now - 30 * 60 * 1000;
+  let maxTs = Infinity;
+  if (cp.days !== 'all') {
+    const dNum = Number(cp.days);
+    const base = new Date();
+    maxTs = new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      base.getDate() + dNum,
+      23,
+      59,
+      59,
+      999,
+    ).getTime();
+  }
+  const q = cp.search.trim().toLowerCase();
+  return fixtures.filter((fx) => {
+    if (fx.kickoffTs < minTs || fx.kickoffTs > maxTs) return false;
+    if (!q) return true;
+    return `${fx.home.name} ${fx.away.name} ${fx.round || ''} ${fx.stage || ''}`
+      .toLowerCase()
+      .includes(q);
+  });
+}
+
+function renderCompetitionMatchesList() {
+  const cp = state.competitionPage;
+  const listEl = document.getElementById('comp-matches-list');
+  if (!cp || !listEl || !cp.data) return;
+
+  const list = getCompetitionWindowFixtures(cp);
+  if (list.length === 0) {
+    listEl.innerHTML = `<div class="empty-hint">${escapeHtml(t('compNoUpcoming'))}</div>`;
+    return;
+  }
+
+  const byDate = new Map();
+  for (const fx of list) {
+    const dKey = new Date(fx.kickoffTs).toDateString();
+    if (!byDate.has(dKey)) {
+      byDate.set(dKey, { heading: formatCompetitionDateHeading(fx.kickoffTs), items: [] });
+    }
+    byDate.get(dKey).items.push(fx);
+  }
+
+  listEl.innerHTML = [...byDate.values()]
+    .map(
+      (grp) => `
+        <div class="comp-date-group">
+          <div class="comp-date-heading">
+            <span>${escapeHtml(grp.heading)}</span>
+            <span class="mono">${grp.items.length}</span>
+          </div>
+          <div class="compact-fixtures-list">
+            ${grp.items.map((fx) => renderFixtureRow(fx, { showLeague: false, showRound: true })).join('')}
+          </div>
+        </div>
+      `,
+    )
+    .join('');
+}
+
+function renderCompetitionDetail() {
+  const cp = state.competitionPage;
+  const container = document.getElementById('competitions-container');
+  if (!cp || !container) return;
+
+  const leagueObj = findLeague(cp.leagueId) || cp.data?.leagueMeta;
+  const displayName = leagueObj ? getLeagueDisplayName(leagueObj) : cp.leagueId;
+  const flag = leagueObj?.flag || '⚽';
+  const country = getCountryDisplayName(leagueObj?.country || '');
+  const shortName = leagueObj?.shortName || '';
+  const accent = leagueObj?.accent || '#10b981';
+
+  const switcherHtml = `
+    <select id="comp-switcher" class="comp-switcher-select" aria-label="${escapeHtml(t('compSwitchPlaceholder'))}">
+      ${state.allLeagues
+        .map(
+          (l) =>
+            `<option value="${l.id}" ${l.id === cp.leagueId ? 'selected' : ''}>${l.flag} ${escapeHtml(getLeagueDisplayName(l))}</option>`,
+        )
+        .join('')}
+    </select>
+  `;
+
+  const breadcrumbHtml = `
+    <div class="mp-breadcrumb-bar">
+      <div class="mp-breadcrumb-left">
+        <button type="button" class="mp-back-btn" id="comp-back-btn">${escapeHtml(t('compBackToAll'))}</button>
+        <span class="mp-crumb">
+          ⚽ ${escapeHtml(t('footballCrumb'))} &rsaquo; ${escapeHtml(t('compCrumb'))} &rsaquo; ${flag} ${escapeHtml(displayName)}
+        </span>
+      </div>
+      <div class="comp-breadcrumb-actions">
+        ${switcherHtml}
+        ${
+          leagueObj?.fixturesUrl
+            ? `<a class="btn" href="${leagueObj.fixturesUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('openFlashscore'))}</a>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+
+  if (!cp.data) {
+    container.innerHTML = `
+      ${breadcrumbHtml}
+      <div class="mp-card"><div class="loading-box">${escapeHtml(t('compLoading'))}</div></div>
+    `;
+    return;
+  }
+
+  if (cp.error) {
+    container.innerHTML = `
+      ${breadcrumbHtml}
+      <div class="mp-card"><div class="empty-hint text-rose">${escapeHtml(t('compLoadError', { msg: cp.error }))}</div></div>
+    `;
+    return;
+  }
+
+  const allUpcoming = cp.data.fixtures || [];
+  const standings = cp.data.standings || [];
+  const leagueMeta = cp.data.leagueMeta;
+  const avgGoals = leagueMeta
+    ? ((leagueMeta.leagueAvgHomeGoals || 0) + (leagueMeta.leagueAvgAwayGoals || 0)).toFixed(2)
+    : null;
+
+  const tabs = [
+    { id: 'matches', label: `${t('compTabNextMatches')} (${allUpcoming.length})` },
+    { id: 'standings', label: t('compTabStandings') },
+  ];
+
+  const windowOptions = [
+    { id: 'all', label: t('compWindowAll') },
+    { id: '7', label: t('compWindow7d') },
+    { id: '2', label: t('compWindow2d') },
+    { id: '0', label: t('compWindow0d') },
+  ];
+
+  let tabBody = '';
+  if (cp.tab === 'standings') {
+    tabBody = standings.length
+      ? renderSingleStandingsTable({
+          title: t('mpStandingsTitle', { name: displayName }),
+          leagueMeta,
+          standings,
+          fx: null,
+        })
+      : `<div class="mp-card"><div class="empty-hint">${escapeHtml(t('mpNoStandings'))}</div></div>`;
+  } else {
+    tabBody = `
+      <div class="card">
+        <div class="comp-matches-toolbar">
+          <div class="segmented" id="comp-window-filter">
+            ${windowOptions
+              .map(
+                (w) => `
+                  <button type="button" class="${cp.days === w.id ? 'active' : ''}" data-comp-days="${w.id}">
+                    ${escapeHtml(w.label)}
+                  </button>
+                `,
+              )
+              .join('')}
+          </div>
+          <input
+            id="comp-match-search"
+            type="search"
+            class="search-input"
+            value="${escapeHtml(cp.search)}"
+            placeholder="${escapeHtml(t('compMatchSearchPlaceholder'))}"
+          />
+        </div>
+        <div id="comp-matches-list" class="comp-matches-list"></div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    ${breadcrumbHtml}
+    <div class="comp-hero-card" style="--comp-accent:${escapeHtml(accent)}">
+      <div class="comp-hero-top">
+        <div class="comp-hero-identity">
+          <div class="comp-hero-flag">${flag}</div>
+          <div>
+            <div class="comp-hero-badges">
+              ${shortName ? `<span class="comp-short mono">${escapeHtml(shortName)}</span>` : ''}
+              ${country ? `<span class="comp-country-tag">${escapeHtml(country)}</span>` : ''}
+            </div>
+            <h1 class="comp-hero-title">${escapeHtml(displayName)}</h1>
+          </div>
+        </div>
+        <div class="comp-hero-stats">
+          <div class="comp-stat-pill">
+            <span class="mono">${allUpcoming.length}</span>
+            <span>${escapeHtml(t('compTotalUpcoming', { count: allUpcoming.length }).replace(String(allUpcoming.length), '').trim())}</span>
+          </div>
+          ${
+            leagueMeta?.matchCount
+              ? `<div class="comp-stat-pill"><span class="mono">${avgGoals}</span><span>${escapeHtml(t('compAvgGoals', { avg: avgGoals }).replace(avgGoals, '').trim())}</span></div>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="mp-tabs">
+        ${tabs
+          .map(
+            (tb) => `
+              <button type="button" class="mp-tab-btn ${cp.tab === tb.id ? 'active' : ''}" data-comp-tab="${tb.id}">
+                ${escapeHtml(tb.label)}
+              </button>
+            `,
+          )
+          .join('')}
+      </div>
+    </div>
+
+    ${tabBody}
+  `;
+
+  if (cp.tab !== 'standings') {
+    renderCompetitionMatchesList();
+  }
+}
+
+function renderCompetitionsView() {
+  if (state.competitionPage) {
+    renderCompetitionDetail();
+  } else {
+    renderCompetitionDirectory();
+  }
+}
+
+function openCompetitionsDirectory(pushHash = true) {
+  state.matchPage = null;
+  state.activeView = 'competitions';
+  state.competitionPage = null;
+  state.returnToCompetitionId = null;
+
+  if (pushHash && window.location.hash !== '#competitions') {
+    window.history.pushState(null, '', '#competitions');
+  }
+
+  syncMainViews();
+  renderCompetitionsView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function openCompetitionPage(leagueId, pushHash = true, forceRefresh = false) {
+  state.matchPage = null;
+  state.activeView = 'competitions';
+  const prev = state.competitionPage?.leagueId === leagueId ? state.competitionPage : null;
+  state.competitionPage = {
+    leagueId,
+    data: forceRefresh ? null : prev?.data || null,
+    error: null,
+    tab: prev?.tab || 'matches',
+    days: prev?.days || 'all',
+    search: prev?.search || '',
+  };
+
+  if (pushHash) {
+    const newHash = `#competition=${encodeURIComponent(leagueId)}`;
+    if (window.location.hash !== newHash) {
+      window.history.pushState(null, '', newHash);
+    }
+  }
+
+  syncMainViews();
+  renderCompetitionsView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (!forceRefresh && state.competitionPage.data) {
+    return;
+  }
+
+  try {
+    const url = `/api/fixtures?league=${encodeURIComponent(leagueId)}&days=all${forceRefresh ? '&refresh=1' : ''}`;
+    const data = await fetchJson(url);
+    if (!state.competitionPage || state.competitionPage.leagueId !== leagueId) return;
+    state.competitionPage.data = data;
+    renderCompetitionsView();
+  } catch (err) {
+    if (!state.competitionPage || state.competitionPage.leagueId !== leagueId) return;
+    state.competitionPage.error = err.message;
+    state.competitionPage.data = {};
+    renderCompetitionsView();
+  }
+}
+
+/* Match Page */
 
 function renderRecentMatchesBlock(title, matches, focusTeamName) {
   const letters = I18N[state.lang].formLetters;
@@ -946,10 +1529,15 @@ function renderSingleStandingsTable({ title, leagueMeta, standings, fx }) {
             ${escapeHtml(t('standingsSub', { count: leagueMeta?.matchCount || 0, avg: avgGoals }))}
           </p>
         </div>
+        ${
+          fx
+            ? `
         <div class="standings-legend">
           <span><span class="legend-dot" style="background:var(--emerald);"></span>${escapeHtml(fx.home.shortName)}</span>
           <span><span class="legend-dot" style="background:var(--sky);"></span>${escapeHtml(fx.away.shortName)}</span>
-        </div>
+        </div>`
+            : ''
+        }
       </div>
       <div style="overflow-x:auto;">
         <table class="data-table">
@@ -973,8 +1561,8 @@ function renderSingleStandingsTable({ title, leagueMeta, standings, fx }) {
           <tbody>
             ${standings
               .map((row) => {
-                const isHome = row.id === fx.home.id || row.name === fx.home.name;
-                const isAway = row.id === fx.away.id || row.name === fx.away.name;
+                const isHome = fx && (row.id === fx.home.id || row.name === fx.home.name);
+                const isAway = fx && (row.id === fx.away.id || row.name === fx.away.name);
                 const rowClass = isHome ? 'standings-row-home' : isAway ? 'standings-row-away' : '';
                 return `
                   <tr class="${rowClass}">
@@ -1160,11 +1748,13 @@ function renderMatchPage() {
   const container = document.getElementById('match-page-container');
   if (!mp || !container) return;
 
+  const backLabel = state.returnToCompetitionId ? t('backToCompetition') : t('backToFixtures');
+
   if (!mp.data) {
     container.innerHTML = `
       <div class="mp-breadcrumb-bar">
         <div class="mp-breadcrumb-left">
-          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(t('backToFixtures'))}</button>
+          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(backLabel)}</button>
         </div>
       </div>
       <div class="mp-card"><div class="loading-box">${escapeHtml(t('mpLoading'))}</div></div>
@@ -1176,7 +1766,7 @@ function renderMatchPage() {
     container.innerHTML = `
       <div class="mp-breadcrumb-bar">
         <div class="mp-breadcrumb-left">
-          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(t('backToFixtures'))}</button>
+          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(backLabel)}</button>
         </div>
       </div>
       <div class="mp-card"><div class="empty-hint text-rose">${escapeHtml(t('mpLoadError', { msg: mp.error }))}</div></div>
@@ -1185,12 +1775,15 @@ function renderMatchPage() {
   }
 
   const data = mp.data;
-  const fx = data.fixture || state.fixtures.find((f) => f.eventId === mp.eventId);
+  const fx =
+    data.fixture ||
+    state.fixtures.find((f) => f.eventId === mp.eventId) ||
+    state.competitionPage?.data?.fixtures?.find((f) => f.eventId === mp.eventId);
   if (!fx) {
     container.innerHTML = `
       <div class="mp-breadcrumb-bar">
         <div class="mp-breadcrumb-left">
-          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(t('backToFixtures'))}</button>
+          <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(backLabel)}</button>
         </div>
       </div>
       <div class="mp-card"><div class="empty-hint">${escapeHtml(t('mpUnavailable'))}</div></div>
@@ -1229,9 +1822,9 @@ function renderMatchPage() {
   container.innerHTML = `
     <div class="mp-breadcrumb-bar">
       <div class="mp-breadcrumb-left">
-        <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(t('backToFixtures'))}</button>
+        <button type="button" class="mp-back-btn" id="mp-back-btn">${escapeHtml(backLabel)}</button>
         <span class="mp-crumb">
-          ⚽ ${escapeHtml(t('footballCrumb'))} &rsaquo; ${fx.leagueFlag} ${escapeHtml(fx.country || '')} &rsaquo; ${escapeHtml(displayLeague)}${fx.round ? ` - ${escapeHtml(fx.round)}` : ''}
+          ⚽ ${escapeHtml(t('footballCrumb'))} &rsaquo; ${fx.leagueFlag} ${escapeHtml(getCountryDisplayName(fx.country || ''))} &rsaquo; <button type="button" class="mp-crumb-link" data-open-competition="${escapeHtml(fx.leagueId)}">${escapeHtml(displayLeague)}</button>${fx.round ? ` - ${escapeHtml(formatRoundLabel(fx.round))}` : ''}
         </span>
       </div>
       <a class="btn" href="${fx.flashscoreMatchUrl}" target="_blank" rel="noopener noreferrer">
@@ -1287,6 +1880,13 @@ function renderMatchPage() {
 }
 
 async function openMatchPage(eventId, leagueId, pushHash = true) {
+  if (pushHash) {
+    state.returnToCompetitionId =
+      state.activeView === 'competitions'
+        ? state.competitionPage?.leagueId || '__dir__'
+        : null;
+  }
+
   state.matchPage = {
     eventId,
     leagueId: leagueId || getLeagueQueryParam(),
@@ -1324,7 +1924,19 @@ async function openMatchPage(eventId, leagueId, pushHash = true) {
 
 function closeMatchPage(updateHash = true) {
   if (!state.matchPage) return;
+  const returnCompId = state.returnToCompetitionId;
   state.matchPage = null;
+
+  if (returnCompId) {
+    state.returnToCompetitionId = null;
+    if (returnCompId === '__dir__') {
+      openCompetitionsDirectory(updateHash);
+    } else {
+      openCompetitionPage(returnCompId, updateHash);
+    }
+    return;
+  }
+
   if (updateHash && window.location.hash.startsWith('#match=')) {
     window.history.pushState(null, '', window.location.pathname + window.location.search);
   }
@@ -1340,8 +1952,19 @@ function handleHashRoute() {
     if (eventId && state.matchPage?.eventId !== eventId) {
       openMatchPage(eventId, leagueId, false);
     }
-  } else if (state.matchPage) {
-    closeMatchPage(false);
+  } else if (h.startsWith('#competition=')) {
+    const leagueId = decodeURIComponent(h.slice('#competition='.length));
+    if (leagueId) {
+      openCompetitionPage(leagueId, false);
+    }
+  } else if (h === '#competitions') {
+    openCompetitionsDirectory(false);
+  } else {
+    state.matchPage = null;
+    state.returnToCompetitionId = null;
+    state.activeView = 'home';
+    state.competitionPage = null;
+    syncMainViews();
   }
 }
 
@@ -1357,13 +1980,42 @@ function setupEventListeners() {
     setLanguage(btn.dataset.lang);
   });
 
+  document.getElementById('main-nav').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-nav]');
+    if (!btn) return;
+    const nav = btn.dataset.nav;
+    if (nav === 'competitions') {
+      if (state.competitionPage) {
+        openCompetitionPage(state.competitionPage.leagueId, true);
+      } else {
+        openCompetitionsDirectory(true);
+      }
+    } else {
+      state.matchPage = null;
+      state.returnToCompetitionId = null;
+      state.activeView = 'home';
+      if (window.location.hash) {
+        window.history.pushState(null, '', window.location.pathname + window.location.search);
+      }
+      syncMainViews();
+    }
+  });
+
   document.getElementById('brand-home').addEventListener('click', () => {
-    closeMatchPage(true);
+    state.matchPage = null;
+    state.returnToCompetitionId = null;
+    state.activeView = 'home';
+    if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    syncMainViews();
   });
 
   document.getElementById('refresh-btn').addEventListener('click', () => {
     if (state.matchPage) {
       openMatchPage(state.matchPage.eventId, state.matchPage.leagueId, false);
+    } else if (state.activeView === 'competitions' && state.competitionPage) {
+      openCompetitionPage(state.competitionPage.leagueId, false, true);
     } else {
       generateAccumulator(true);
     }
@@ -1549,9 +2201,79 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById('competitions-container').addEventListener('click', (e) => {
+    const openCompBtn = e.target.closest('[data-open-competition]');
+    if (openCompBtn) {
+      openCompetitionPage(openCompBtn.dataset.openCompetition, true);
+      return;
+    }
+    const groupBtn = e.target.closest('[data-comp-group]');
+    if (groupBtn) {
+      state.compGroup = groupBtn.dataset.compGroup;
+      document.querySelectorAll('#comp-group-pills .comp-pill').forEach((b) => {
+        b.classList.toggle('active', b === groupBtn);
+      });
+      renderCompetitionGrid();
+      return;
+    }
+    if (e.target.closest('#comp-only-active-btn')) {
+      state.compOnlyActive = !state.compOnlyActive;
+      const btn = document.getElementById('comp-only-active-btn');
+      if (btn) btn.classList.toggle('btn-primary', state.compOnlyActive);
+      renderCompetitionGrid();
+      return;
+    }
+    if (e.target.closest('#comp-back-btn')) {
+      openCompetitionsDirectory(true);
+      return;
+    }
+    const tabBtn = e.target.closest('[data-comp-tab]');
+    if (tabBtn && state.competitionPage) {
+      state.competitionPage.tab = tabBtn.dataset.compTab;
+      renderCompetitionDetail();
+      return;
+    }
+    const daysBtn = e.target.closest('[data-comp-days]');
+    if (daysBtn && state.competitionPage) {
+      state.competitionPage.days = daysBtn.dataset.compDays;
+      document.querySelectorAll('#comp-window-filter button').forEach((b) => {
+        b.classList.toggle('active', b === daysBtn);
+      });
+      renderCompetitionMatchesList();
+      return;
+    }
+    const matchCard = e.target.closest('[data-open-match]');
+    if (matchCard) {
+      openMatchPage(matchCard.dataset.openMatch, matchCard.dataset.league);
+    }
+  });
+
+  document.getElementById('competitions-container').addEventListener('input', (e) => {
+    if (e.target.id === 'comp-search') {
+      state.compSearch = e.target.value;
+      renderCompetitionGrid();
+      return;
+    }
+    if (e.target.id === 'comp-match-search' && state.competitionPage) {
+      state.competitionPage.search = e.target.value;
+      renderCompetitionMatchesList();
+    }
+  });
+
+  document.getElementById('competitions-container').addEventListener('change', (e) => {
+    if (e.target.id === 'comp-switcher' && e.target.value) {
+      openCompetitionPage(e.target.value, true);
+    }
+  });
+
   document.getElementById('match-page-container').addEventListener('click', (e) => {
     if (e.target.closest('#mp-back-btn')) {
       closeMatchPage(true);
+      return;
+    }
+    const openCompBtn = e.target.closest('[data-open-competition]');
+    if (openCompBtn) {
+      openCompetitionPage(openCompBtn.dataset.openCompetition, true);
       return;
     }
     const tabBtn = e.target.closest('[data-mp-tab]');
