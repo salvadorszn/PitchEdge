@@ -262,7 +262,11 @@ const I18N = {
     slipBookiePickerLabel: 'Casa de Apostas (Odd Única)',
     slipBookieBestBadge: 'Melhor Odd',
     slipBookieLoading: 'A obter odds Betano & Betclic...',
-    slipBookieMissingLeg: 'Sem mercado',
+    slipBookieMissingLeg: 'Verificar manualmente na casa de apostas',
+    slipBookieMissingCountOne: '+ 1 jogo a verificar manualmente na casa',
+    slipBookieMissingCountMany: '+ {count} jogos a verificar manualmente na casa',
+    slipPartialOddNoteOne: 'Odd parcial (@{odd}) · falta 1 jogo manual',
+    slipPartialOddNoteMany: 'Odd parcial (@{odd}) · faltam {count} jogos manuais',
     slipBookieManual: 'Manual',
     slipLegOddPlaceholder: 'Odd',
     slipStakeLabel: 'Valor Apostado (€)',
@@ -580,7 +584,11 @@ const I18N = {
     slipBookiePickerLabel: 'Sportsbook (Single-Bookie Odd)',
     slipBookieBestBadge: 'Best Odd',
     slipBookieLoading: 'Fetching Betano & Betclic odds...',
-    slipBookieMissingLeg: 'N/A',
+    slipBookieMissingLeg: 'Need to manually check on the betting house',
+    slipBookieMissingCountOne: '+ 1 game to check manually on casino',
+    slipBookieMissingCountMany: '+ {count} games to check manually on casino',
+    slipPartialOddNoteOne: 'Partial odd (@{odd}) · 1 game to check manually',
+    slipPartialOddNoteMany: 'Partial odd (@{odd}) · {count} games to check manually',
     slipBookieManual: 'Manual',
     slipLegOddPlaceholder: 'Odd',
     slipStakeLabel: 'Stake (€)',
@@ -4039,13 +4047,32 @@ function renderSlipEvHtml() {
       </div>
     `;
   }
+  const missingLegsCount = state.slip.filter((l) => !(Number(l.bookieOdd) > 1)).length;
+  const enteredLegs = state.slip.filter((l) => Number(l.bookieOdd) > 1);
+  const partialOdd =
+    enteredLegs.length > 0 && missingLegsCount > 0
+      ? enteredLegs.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+      : null;
+
   const legOddsComplete = state.slip.every((l) => Number(l.bookieOdd) > 1);
   const effectiveOdd = legOddsComplete
     ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
     : Number(state.slipBookieOdd);
-  if (!Number.isFinite(effectiveOdd) || effectiveOdd <= 1) return '';
+
+  const partialHtml =
+    !legOddsComplete && partialOdd && !(Number(state.slipBookieOdd) > 1)
+      ? `<div class="slip-partial-note">${escapeHtml(
+          t(missingLegsCount === 1 ? 'slipPartialOddNoteOne' : 'slipPartialOddNoteMany', {
+            odd: partialOdd.toFixed(2),
+            count: missingLegsCount,
+          }),
+        )}</div>`
+      : '';
+
+  if (!Number.isFinite(effectiveOdd) || effectiveOdd <= 1) return partialHtml;
   const potentialReturn = (Math.max(0, Number(state.slipStake) || 0) * effectiveOdd).toFixed(2);
   return `
+    ${partialHtml}
     <div class="slip-ev-results">
       <div class="slip-summary-row">
         <span>${escapeHtml(t('slipPotentialReturn'))}</span>
@@ -4251,6 +4278,11 @@ function renderSlipDrawer() {
                       .map((bm) => {
                         const isSelected = state.slipBookmaker === bm.id;
                         const isBest = bm.id === bookieOpts.bestCompleteId && bm.isComplete;
+                        const missingCount = Math.max(0, state.slip.length - bm.matchedCount);
+                        const missingLabel =
+                          missingCount === 1
+                            ? t('slipBookieMissingCountOne')
+                            : t('slipBookieMissingCountMany', { count: missingCount });
                         return `
                           <button
                             type="button"
@@ -4265,6 +4297,11 @@ function renderSlipDrawer() {
                               <span class="slip-bookie-total mono">${bm.combinedOdd > 0 ? `@${bm.combinedOdd.toFixed(2)}` : '—'}</span>
                               <span class="muted mono" style="font-size:10px;">${bm.matchedCount}/${state.slip.length}</span>
                             </div>
+                            ${
+                              missingCount > 0
+                                ? `<div class="slip-bookie-missing">${escapeHtml(missingLabel)}</div>`
+                                : ''
+                            }
                           </button>
                         `;
                       })
@@ -4313,7 +4350,7 @@ function renderSlipDrawer() {
                     <div class="muted mono" style="font-size:11px;margin-top:4px;">
                       ${leg.probPct}%
                       ${activeBookie ? ` · <span class="text-sky">${escapeHtml(activeBookie.name)}</span>` : ''}
-                      ${activeBookie && !activeQuote ? ` <span class="text-rose">(${escapeHtml(t('slipBookieMissingLeg'))})</span>` : ''}
+                      ${activeBookie && !activeQuote ? `<div class="text-amber" style="font-size:10.5px;margin-top:2px;">${escapeHtml(t('slipBookieMissingLeg'))}</div>` : ''}
                     </div>
                   </div>
                   <input

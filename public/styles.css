@@ -2768,6 +2768,21 @@ html, body {
   color: #fff;
 }
 
+.slip-bookie-missing {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--amber);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.slip-partial-note {
+  font-size: 11px;
+  color: var(--amber);
+  font-weight: 600;
+  padding-top: 4px;
+}
+
 /* Settings Page */
 .settings-view {
   display: flex;
