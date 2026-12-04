@@ -1994,6 +1994,7 @@ async function generateAccumulator(forceRefresh = false) {
     setStatus('statusError', false, { msg: err.message });
     document.getElementById('acca-container').innerHTML =
       `<div class="empty-hint text-rose">${escapeHtml(err.message)}</div>`;
+    if (state.slipDrawerOpen) renderSlipDrawer();
   }
 }
 
@@ -3885,6 +3886,34 @@ async function hydrateSlipBookieQuotes() {
   }
 }
 
+function loadAccumulatorIntoSlip({ openDrawer = false } = {}) {
+  if (!state.accumulator?.picks?.length) return;
+  state.slipBookmaker = '';
+  state.slip = state.accumulator.picks.map((p) => ({
+    eventId: p.eventId,
+    leagueId: p.leagueId,
+    key: p.key,
+    label: p.label,
+    prob: p.prob,
+    probPct: p.probPct,
+    home: { name: p.home.name, shortName: p.home.shortName, logo: p.home.logo || null },
+    away: { name: p.away.name, shortName: p.away.shortName, logo: p.away.logo || null },
+    homeParticipantId: p.home?.participantId || '',
+    awayParticipantId: p.away?.participantId || '',
+    kickoffTs: p.kickoffTs,
+    quotesByBookie: extractQuotesMap(p.odds?.quotes),
+    bookieOdd: '',
+  }));
+  syncActiveSlipBookmaker();
+  persistSlip();
+  if (openDrawer) {
+    openSlipDrawer('active');
+  } else if (state.slipDrawerOpen) {
+    renderSlipDrawer();
+    hydrateSlipBookieQuotes();
+  }
+}
+
 /* Custom Bet Slip & Saved Slips */
 function openSlipDrawer(tab = 'active') {
   state.slipTab = tab;
@@ -4262,10 +4291,18 @@ function renderSlipDrawer() {
     const safeK = Math.max(1, Math.min(Math.max(2, state.slip.length), state.slipSystemK || 2));
     const bookieOpts = computeSlipBookmakerOptions();
     const activeBookie = bookieOpts.list.find((b) => b.id === state.slipBookmaker) || null;
+    const shuffleBtnHtml = `
+      <div class="slip-top-actions">
+        <button type="button" id="slip-shuffle-btn" class="btn btn-secondary" style="width:100%;" ${state.loading ? 'disabled' : ''}>
+          ${escapeHtml(state.loading ? t('loadingAcca') : t('shuffleBtn'))}
+        </button>
+      </div>
+    `;
     bodyHtml =
       state.slip.length === 0
-        ? `<div class="empty-hint">${escapeHtml(t('slipEmpty'))}</div>`
+        ? `${shuffleBtnHtml}<div class="empty-hint">${escapeHtml(t('slipEmpty'))}</div>`
         : `
+          ${shuffleBtnHtml}
           <div class="slip-bookie-picker">
             <div class="slip-bookie-picker-head">
               <span>${escapeHtml(t('slipBookiePickerLabel'))}</span>
@@ -4760,16 +4797,6 @@ function setupEventListeners() {
     generateAccumulator();
   });
 
-  document.getElementById('odds-mode-filter').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-odds-mode]');
-    if (!btn) return;
-    state.oddsMode = btn.dataset.oddsMode;
-    document.querySelectorAll('#odds-mode-filter button').forEach((b) => {
-      b.classList.toggle('active', b === btn);
-    });
-    generateAccumulator();
-  });
-
   document.getElementById('max-per-league-toggle').addEventListener('click', (e) => {
     state.maxPerLeague = !state.maxPerLeague;
     e.currentTarget.classList.toggle('btn-primary', state.maxPerLeague);
@@ -4824,15 +4851,11 @@ function setupEventListeners() {
     }
   });
 
-  document.getElementById('generate-btn').addEventListener('click', () => {
+  document.getElementById('generate-btn').addEventListener('click', async () => {
     state.excludedIds = [];
     state.seedOffset = 0;
-    generateAccumulator();
-  });
-
-  document.getElementById('shuffle-btn').addEventListener('click', () => {
-    state.seedOffset += 1;
-    generateAccumulator();
+    await generateAccumulator();
+    loadAccumulatorIntoSlip({ openDrawer: true });
   });
 
   document.getElementById('team-search').addEventListener('input', (e) => {
@@ -4897,25 +4920,7 @@ function setupEventListeners() {
     }
 
     if (e.target.closest('#load-acca-slip-btn') && state.accumulator) {
-      state.slipBookmaker = '';
-      state.slip = state.accumulator.picks.map((p) => ({
-        eventId: p.eventId,
-        leagueId: p.leagueId,
-        key: p.key,
-        label: p.label,
-        prob: p.prob,
-        probPct: p.probPct,
-        home: { name: p.home.name, shortName: p.home.shortName, logo: p.home.logo || null },
-        away: { name: p.away.name, shortName: p.away.shortName, logo: p.away.logo || null },
-        homeParticipantId: p.home?.participantId || '',
-        awayParticipantId: p.away?.participantId || '',
-        kickoffTs: p.kickoffTs,
-        quotesByBookie: extractQuotesMap(p.odds?.quotes),
-        bookieOdd: '',
-      }));
-      syncActiveSlipBookmaker();
-      persistSlip();
-      openSlipDrawer('active');
+      loadAccumulatorIntoSlip({ openDrawer: true });
       return;
     }
 
@@ -5137,6 +5142,14 @@ function setupEventListeners() {
   document.getElementById('slip-drawer-content').addEventListener('click', async (e) => {
     if (e.target.closest('#slip-close-btn')) {
       closeSlipDrawer();
+      return;
+    }
+    if (e.target.closest('#slip-shuffle-btn')) {
+      state.seedOffset += 1;
+      state.loading = true;
+      renderSlipDrawer();
+      await generateAccumulator();
+      loadAccumulatorIntoSlip({ openDrawer: false });
       return;
     }
     const tabBtn = e.target.closest('[data-slip-tab]');
