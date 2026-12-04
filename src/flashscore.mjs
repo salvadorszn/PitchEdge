@@ -7,6 +7,23 @@ const leagueCache = new Map();
 const leagueInFlight = new Map();
 const h2hCache = new Map();
 const h2hInFlight = new Map();
+const oddsCache = new Map();
+const oddsInFlight = new Map();
+
+export const PT_BOOKMAKERS = new Map([
+  [545, 'Betano.pt'],
+  [447, 'Betclic.pt'],
+]);
+
+function isAllowedBookmaker(bookmakerId, bookmakerName, region = 'pt', allowedSet = null) {
+  if (allowedSet && allowedSet.size > 0) {
+    return allowedSet.has(String(bookmakerId));
+  }
+  if (region === 'global') return true;
+  if (PT_BOOKMAKERS.has(bookmakerId)) return true;
+  const lower = (bookmakerName || '').toLowerCase();
+  return lower.includes('betano') || lower.includes('betclic');
+}
 
 const DEFAULT_HEADERS = {
   'User-Agent':
@@ -310,4 +327,448 @@ export async function fetchMatchH2H(eventId, { forceRefresh = false } = {}) {
   } finally {
     h2hInFlight.delete(eventId);
   }
+}
+
+function summarizeQuotes(quotes) {
+  const valid = quotes.filter((q) => Number.isFinite(q.value) && q.value > 1.0);
+  if (valid.length === 0) return null;
+
+  let best = valid[0];
+  let sumValue = 0;
+  let sumOpening = 0;
+  let openingCount = 0;
+
+  for (const q of valid) {
+    if (q.value > best.value) best = q;
+    sumValue += q.value;
+    if (Number.isFinite(q.opening) && q.opening > 1.0) {
+      sumOpening += q.opening;
+      openingCount += 1;
+    }
+  }
+
+  const avgOdds = sumValue / valid.length;
+  const avgOpening = openingCount > 0 ? sumOpening / openingCount : null;
+  const movePct =
+    avgOpening && avgOpening > 1.0
+      ? ((avgOdds - avgOpening) / avgOpening) * 100
+      : 0;
+
+  return {
+    bestOdds: Number(best.value.toFixed(2)),
+    bestBookmaker: best.bookmakerName,
+    bestBookmakerId: best.bookmakerId,
+    bestOpening: best.opening ? Number(best.opening.toFixed(2)) : null,
+    avgOdds: Number(avgOdds.toFixed(2)),
+    avgOpening: avgOpening ? Number(avgOpening.toFixed(2)) : null,
+    movePct: Number(movePct.toFixed(2)),
+    bookmakerCount: valid.length,
+    quotes: valid
+      .slice()
+      .sort((a, b) => b.value - a.value)
+      .map((q) => ({
+        bookmakerId: q.bookmakerId,
+        bookmakerName: q.bookmakerName,
+        odds: Number(q.value.toFixed(2)),
+        opening: q.opening ? Number(q.opening.toFixed(2)) : null,
+      })),
+  };
+}
+
+function addFairProbabilities(outcomesObj, keys) {
+  const validKeys = keys.filter((k) => outcomesObj[k] && outcomesObj[k].avgOdds > 1.0);
+  if (validKeys.length !== keys.length) return null;
+
+  const rawProbs = {};
+  let sumRaw = 0;
+  for (const k of keys) {
+    const p = 1 / outcomesObj[k].avgOdds;
+    rawProbs[k] = p;
+    sumRaw += p;
+  }
+
+  const marginPct = (sumRaw - 1) * 100;
+  for (const k of keys) {
+    outcomesObj[k].marketFairProb = Number((rawProbs[k] / sumRaw).toFixed(4));
+    outcomesObj[k].impliedBestProb = Number((1 / outcomesObj[k].bestOdds).toFixed(4));
+  }
+  return Number(marginPct.toFixed(2));
+}
+
+function formatLineKey(num) {
+  if (!Number.isFinite(num)) return null;
+  const cleaned = Number(num.toFixed(2));
+  if (cleaned === 0) return '0';
+  return cleaned > 0 ? `+${cleaned}` : `${cleaned}`;
+}
+
+/**
+ * Normalize Flashscore GraphQL `findOddsByEventId` response into structured markets
+ * and a flat `byKey` lookup matching PitchEdge market keys.
+ */
+export function normalizeOddsPayload(
+  payload,
+  homeParticipantId,
+  awayParticipantId,
+  { region = 'pt', allowedBookmakerIds = null } = {},
+) {
+  const allowedSet =
+    Array.isArray(allowedBookmakerIds) && allowedBookmakerIds.length > 0
+      ? new Set(allowedBookmakerIds.map(String))
+      : null;
+  const root = payload?.data?.findOddsByEventId;
+  if (!root || !Array.isArray(root.odds) || root.odds.length === 0) {
+    return {
+      available: false,
+      region,
+      bookmakerCount: 0,
+      bookmakers: [],
+      byKey: {},
+      scopes: {},
+    };
+  }
+
+  const bookmakerNames = new Map();
+  for (const bm of root.settings?.bookmakers || []) {
+    if (bm?.bookmaker?.id) {
+      bookmakerNames.set(bm.bookmaker.id, bm.bookmaker.name);
+    }
+  }
+  const getBmName = (id) =>
+    PT_BOOKMAKERS.get(id) || bookmakerNames.get(id) || `Bookmaker #${id}`;
+
+  const createBucket = () => ({
+    '1x2': { '1': [], X: [], '2': [] },
+    btts: { yes: [], no: [] },
+    doubleChance: { '1X': [], '12': [], X2: [] },
+    dnb: { '1': [], '2': [] },
+    overUnder: {},
+    asianHandicap: {},
+  });
+
+  const buckets = {
+    FULL_TIME: createBucket(),
+    FIRST_HALF: createBucket(),
+  };
+  const activeBookmakers = new Map();
+
+  for (const block of root.odds) {
+    const bmId = block.bookmakerId;
+    const bmName = getBmName(bmId);
+    if (!isAllowedBookmaker(bmId, bmName, region, allowedSet)) continue;
+    if (block.bettingScope !== 'FULL_TIME' && block.bettingScope !== 'FIRST_HALF') continue;
+
+    const sb = buckets[block.bettingScope];
+    const items = block.odds || [];
+
+    const pushQuote = (arr, item) => {
+      if (item.active === false) return false;
+      const val = Number(item.value);
+      const opening = item.opening ? Number(item.opening) : null;
+      if (!Number.isFinite(val) || val <= 1.0) return false;
+      activeBookmakers.set(bmId, bmName);
+      arr.push({ bookmakerId: bmId, bookmakerName: bmName, value: val, opening });
+      return true;
+    };
+
+    if (block.bettingType === 'HOME_DRAW_AWAY') {
+      for (const item of items) {
+        if (item.eventParticipantId === homeParticipantId) pushQuote(sb['1x2']['1'], item);
+        else if (item.eventParticipantId === awayParticipantId) pushQuote(sb['1x2']['2'], item);
+        else if (item.eventParticipantId === null) pushQuote(sb['1x2'].X, item);
+      }
+    } else if (block.bettingType === 'BOTH_TEAMS_TO_SCORE') {
+      for (const item of items) {
+        if (item.bothTeamsToScore === true) pushQuote(sb.btts.yes, item);
+        else if (item.bothTeamsToScore === false) pushQuote(sb.btts.no, item);
+      }
+    } else if (block.bettingType === 'DOUBLE_CHANCE') {
+      for (const item of items) {
+        if (item.eventParticipantId === homeParticipantId) pushQuote(sb.doubleChance['1X'], item);
+        else if (item.eventParticipantId === awayParticipantId) pushQuote(sb.doubleChance.X2, item);
+        else if (item.eventParticipantId === null) pushQuote(sb.doubleChance['12'], item);
+      }
+    } else if (block.bettingType === 'DRAW_NO_BET') {
+      for (const item of items) {
+        if (item.eventParticipantId === homeParticipantId) pushQuote(sb.dnb['1'], item);
+        else if (item.eventParticipantId === awayParticipantId) pushQuote(sb.dnb['2'], item);
+      }
+    } else if (block.bettingType === 'OVER_UNDER') {
+      for (const item of items) {
+        const line = item.handicap?.value;
+        if (!line) continue;
+        if (!sb.overUnder[line]) sb.overUnder[line] = { over: [], under: [] };
+        if (item.selection === 'OVER') pushQuote(sb.overUnder[line].over, item);
+        else if (item.selection === 'UNDER') pushQuote(sb.overUnder[line].under, item);
+      }
+    } else if (block.bettingType === 'ASIAN_HANDICAP') {
+      for (const item of items) {
+        const rawLine = Number(item.handicap?.value);
+        if (!Number.isFinite(rawLine)) continue;
+        const isHome = item.eventParticipantId === homeParticipantId;
+        const isAway = item.eventParticipantId === awayParticipantId;
+        if (!isHome && !isAway) continue;
+        const homeLine = isHome ? rawLine : -rawLine;
+        const lineStr = formatLineKey(homeLine);
+        if (!lineStr) continue;
+        if (!sb.asianHandicap[lineStr]) sb.asianHandicap[lineStr] = { home: [], away: [] };
+        if (isHome) pushQuote(sb.asianHandicap[lineStr].home, item);
+        else pushQuote(sb.asianHandicap[lineStr].away, item);
+      }
+    }
+  }
+
+  const finalizeScope = (sb) => {
+    const out = {};
+    const oneXTwo = {
+      '1': summarizeQuotes(sb['1x2']['1']),
+      X: summarizeQuotes(sb['1x2'].X),
+      '2': summarizeQuotes(sb['1x2']['2']),
+    };
+    if (oneXTwo['1'] && oneXTwo.X && oneXTwo['2']) {
+      addFairProbabilities(oneXTwo, ['1', 'X', '2']);
+      out['1x2'] = oneXTwo;
+    }
+
+    const btts = {
+      yes: summarizeQuotes(sb.btts.yes),
+      no: summarizeQuotes(sb.btts.no),
+    };
+    if (btts.yes && btts.no) {
+      addFairProbabilities(btts, ['yes', 'no']);
+      out.btts = btts;
+    }
+
+    const dc = {
+      '1X': summarizeQuotes(sb.doubleChance['1X']),
+      '12': summarizeQuotes(sb.doubleChance['12']),
+      X2: summarizeQuotes(sb.doubleChance.X2),
+    };
+    if (dc['1X'] || dc.X2) {
+      out.doubleChance = dc;
+    }
+
+    const dnb = {
+      '1': summarizeQuotes(sb.dnb['1']),
+      '2': summarizeQuotes(sb.dnb['2']),
+    };
+    if (dnb['1'] && dnb['2']) {
+      addFairProbabilities(dnb, ['1', '2']);
+      out.dnb = dnb;
+    }
+
+    const ou = {};
+    for (const [line, pair] of Object.entries(sb.overUnder)) {
+      const over = summarizeQuotes(pair.over);
+      const under = summarizeQuotes(pair.under);
+      if (over && under) {
+        const obj = { over, under };
+        addFairProbabilities(obj, ['over', 'under']);
+        ou[line] = obj;
+      }
+    }
+    if (Object.keys(ou).length > 0) out.overUnder = ou;
+
+    const ah = {};
+    for (const [line, pair] of Object.entries(sb.asianHandicap)) {
+      const home = summarizeQuotes(pair.home);
+      const away = summarizeQuotes(pair.away);
+      if (home && away) {
+        const obj = { home, away };
+        addFairProbabilities(obj, ['home', 'away']);
+        ah[line] = obj;
+      }
+    }
+    if (Object.keys(ah).length > 0) out.asianHandicap = ah;
+
+    return out;
+  };
+
+  const scopes = {
+    FULL_TIME: finalizeScope(buckets.FULL_TIME),
+    FIRST_HALF: finalizeScope(buckets.FIRST_HALF),
+  };
+
+  const ft = scopes.FULL_TIME;
+  const fh = scopes.FIRST_HALF;
+  const byKey = {};
+
+  if (ft['1x2']) {
+    byKey['1x2:1'] = ft['1x2']['1'];
+    byKey['1x2:X'] = ft['1x2'].X;
+    byKey['1x2:2'] = ft['1x2']['2'];
+  }
+  if (ft.doubleChance) {
+    if (ft.doubleChance['1X']) byKey['dc:1X'] = ft.doubleChance['1X'];
+    if (ft.doubleChance.X2) byKey['dc:X2'] = ft.doubleChance.X2;
+    if (ft.doubleChance['12']) byKey['dc:12'] = ft.doubleChance['12'];
+  }
+  if (ft.dnb) {
+    byKey['dnb:1'] = ft.dnb['1'];
+    byKey['dnb:2'] = ft.dnb['2'];
+  }
+  if (ft.btts) {
+    byKey['btts:yes'] = ft.btts.yes;
+    byKey['btts:no'] = ft.btts.no;
+  }
+  if (ft.overUnder) {
+    if (ft.overUnder['1.5']) {
+      byKey['ou:over15'] = ft.overUnder['1.5'].over;
+      byKey['ou:under15'] = ft.overUnder['1.5'].under;
+    }
+    if (ft.overUnder['2.5']) {
+      byKey['ou:over25'] = ft.overUnder['2.5'].over;
+      byKey['ou:under25'] = ft.overUnder['2.5'].under;
+    }
+    if (ft.overUnder['3.5']) {
+      byKey['ou:over35'] = ft.overUnder['3.5'].over;
+      byKey['ou:under35'] = ft.overUnder['3.5'].under;
+    }
+  }
+  if (ft.asianHandicap) {
+    if (ft.asianHandicap['-0.5']) {
+      byKey['ah:home_-0.5'] = ft.asianHandicap['-0.5'].home;
+      byKey['ah:away_+0.5'] = ft.asianHandicap['-0.5'].away;
+    }
+    if (ft.asianHandicap['+0.5']) {
+      byKey['ah:home_+0.5'] = ft.asianHandicap['+0.5'].home;
+      byKey['ah:away_-0.5'] = ft.asianHandicap['+0.5'].away;
+    }
+    if (ft.asianHandicap['-1']) {
+      byKey['ah:home_-1.0'] = ft.asianHandicap['-1'].home;
+      byKey['ah:away_+1.0'] = ft.asianHandicap['-1'].away;
+    }
+    if (ft.asianHandicap['-1.5']) {
+      byKey['ah:home_-1.5'] = ft.asianHandicap['-1.5'].home;
+      byKey['ah:away_+1.5'] = ft.asianHandicap['-1.5'].away;
+    }
+  }
+  if (fh['1x2']) {
+    byKey['ht:1'] = fh['1x2']['1'];
+    byKey['ht:X'] = fh['1x2'].X;
+    byKey['ht:2'] = fh['1x2']['2'];
+  }
+  if (fh.overUnder) {
+    if (fh.overUnder['0.5']) {
+      byKey['ht:over05'] = fh.overUnder['0.5'].over;
+    }
+    if (fh.overUnder['1.5']) {
+      byKey['ht:over15'] = fh.overUnder['1.5'].over;
+      byKey['ht:under15'] = fh.overUnder['1.5'].under;
+    }
+  }
+
+  return {
+    available: Object.keys(byKey).length > 0,
+    region,
+    bookmakerCount: activeBookmakers.size,
+    bookmakers: [...activeBookmakers.entries()].map(([id, name]) => ({ id, name })),
+    byKey,
+    scopes,
+  };
+}
+
+/**
+ * Fetch and normalize Flashscore odds for a single eventId (5m TTL cache).
+ */
+export async function fetchEventOdds(
+  eventId,
+  homeParticipantId = '',
+  awayParticipantId = '',
+  { forceRefresh = false, region = 'pt', allowedBookmakerIds = null } = {},
+) {
+  const safeRegion = region === 'global' ? 'global' : 'pt';
+  const bmKey =
+    Array.isArray(allowedBookmakerIds) && allowedBookmakerIds.length > 0
+      ? allowedBookmakerIds.map(String).sort().join(',')
+      : 'all';
+  const cacheKey = `${eventId}:${safeRegion}:${bmKey}`;
+  const cached = oddsCache.get(cacheKey);
+  if (!forceRefresh && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.data;
+  }
+  if (!forceRefresh && oddsInFlight.has(cacheKey)) {
+    return oddsInFlight.get(cacheKey);
+  }
+
+  const promise = (async () => {
+    try {
+      const projectParams =
+        safeRegion === 'pt'
+          ? 'projectId=20&geoIpCode=PT&geoIpSubdivisionCode=PT11'
+          : 'projectId=2&geoIpCode=GB&geoIpSubdivisionCode=';
+      const url = `https://global.ds.lsapp.eu/odds/pq_graphql?_hash=oce&eventId=${encodeURIComponent(eventId)}&${projectParams}`;
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': DEFAULT_HEADERS['User-Agent'],
+          Origin: 'https://www.flashscore.com',
+          Referer: 'https://www.flashscore.com/',
+        },
+        signal: AbortSignal.timeout(5500),
+      });
+      if (!res.ok) {
+        return {
+          available: false,
+          region: safeRegion,
+          bookmakerCount: 0,
+          bookmakers: [],
+          byKey: {},
+          scopes: {},
+        };
+      }
+      const payload = await res.json();
+      const normalized = normalizeOddsPayload(
+        payload,
+        homeParticipantId,
+        awayParticipantId,
+        { region: safeRegion, allowedBookmakerIds },
+      );
+      oddsCache.set(cacheKey, { fetchedAt: Date.now(), data: normalized });
+      return normalized;
+    } catch {
+      return {
+        available: false,
+        region: safeRegion,
+        bookmakerCount: 0,
+        bookmakers: [],
+        byKey: {},
+        scopes: {},
+      };
+    }
+  })();
+
+  oddsInFlight.set(cacheKey, promise);
+  try {
+    return await promise;
+  } finally {
+    oddsInFlight.delete(cacheKey);
+  }
+}
+
+/**
+ * Batch-fetch Flashscore odds for multiple events with bounded concurrency.
+ */
+export async function fetchBatchOdds(
+  items,
+  { concurrency = 6, forceRefresh = false, region = 'pt', allowedBookmakerIds = null } = {},
+) {
+  const results = new Map();
+  let idx = 0;
+  async function worker() {
+    while (idx < items.length) {
+      const item = items[idx++];
+      if (!item?.eventId) continue;
+      const odds = await fetchEventOdds(
+        item.eventId,
+        item.homeParticipantId || item.home?.participantId || '',
+        item.awayParticipantId || item.away?.participantId || '',
+        { forceRefresh, region, allowedBookmakerIds },
+      );
+      results.set(item.eventId, odds);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, Math.max(1, items.length)) }, () => worker()),
+  );
+  return results;
 }

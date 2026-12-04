@@ -188,6 +188,8 @@ html, body {
 
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -203,6 +205,7 @@ html, body {
   border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.12s ease;
 }
@@ -1835,6 +1838,22 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .smart-filter-group {
+    width: 100%;
+  }
+  .smart-filter-group .segmented {
+    display: flex;
+    width: 100%;
+  }
+  .smart-filter-group .segmented button {
+    flex: 1 1 auto;
+    text-align: center;
+  }
 }
 
 .smart-toggle-btn {
@@ -2419,5 +2438,394 @@ html, body {
   .comp-switcher-select {
     max-width: 100%;
     width: 100%;
+  }
+}
+
+/* Target Odd, Rules, Exclusions, Favorites, Live Odds, Calibration & Bankroll */
+.segmented-xs button {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.target-odd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.target-odd-input {
+  width: 78px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.smart-rules-group {
+  flex: 1 1 100%;
+}
+
+.rules-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exclusions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+.excl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.excl-chip:hover {
+  border-color: var(--rose);
+}
+
+.fixtures-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fav-star-btn {
+  background: transparent;
+  border: none;
+  padding: 0 3px;
+  color: var(--text-dim);
+  opacity: 0.45;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  transition: color 0.15s, opacity 0.15s, transform 0.15s;
+}
+
+.fav-star-btn:hover,
+.fav-star-btn.is-fav {
+  opacity: 1;
+  color: var(--amber);
+  transform: scale(1.1);
+}
+
+.congestion-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.cf-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--sky-bg);
+  color: var(--sky);
+  font-weight: 600;
+}
+
+.cf-tag.is-warn {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.mp-team-rank.is-warn {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.steam-tag {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.odds-live-line {
+  margin-top: 2px;
+}
+
+.btn-ban {
+  opacity: 0.72;
+}
+
+.btn-ban:hover {
+  opacity: 1;
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+.ht-mini-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.acc-header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cal-section-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cal-curve-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cal-svg,
+.equity-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.slip-mode-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bankroll-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.bk-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bk-kpi span {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.bk-kpi strong {
+  font-size: 15px;
+}
+
+@media (max-width: 860px) {
+  .cal-section-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Single-Bookmaker Slip Comparison Picker */
+.slip-bookie-picker {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slip-bookie-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.slip-bookie-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.slip-bookie-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.slip-bookie-card:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.slip-bookie-card.active {
+  border-color: var(--sky);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+.slip-bookie-card.is-best {
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.slip-bookie-card.is-best.active {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+
+.slip-bookie-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.slip-best-badge {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+}
+
+.slip-bookie-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.slip-bookie-total {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+.slip-bookie-card.active .slip-bookie-total {
+  color: #fff;
+}
+
+/* Settings Page */
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.settings-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.casinos-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.casino-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 13px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.casino-check-row.is-checked {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.casino-check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
   }
 }

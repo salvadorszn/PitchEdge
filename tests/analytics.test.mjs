@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFlashscoreFeed, parseH2HFeed } from '../src/flashscore.mjs';
+import { parseFlashscoreFeed, parseH2HFeed, normalizeOddsPayload } from '../src/flashscore.mjs';
 import {
   buildLeagueStats,
   predictFixture,
   buildMultiAccumulator,
   evaluateMarketOutcome,
+  evaluateMarketOdds,
+  computeSystemCombinations,
+  computeTeamLastMatchMap,
   computeLeagueTrends,
   computeLeagueBacktest,
   aggregateBacktestReports,
@@ -328,4 +331,198 @@ test('computeLeagueTrends, walk-forward backtest, smart filters, and daily highl
   const highlights = computeDailyHighlights(fixtures);
   assert.equal(highlights.length, 4);
   assert.equal(new Set(highlights.map((h) => h.fixture.eventId)).size, 4);
+});
+
+test('normalizeOddsPayload filters PT bookmakers and maps byKey + marketFairProb', () => {
+  const payload = {
+    data: {
+      findOddsByEventId: {
+        settings: {
+          bookmakers: [
+            { bookmaker: { id: 545, name: 'Betano.pt' } },
+            { bookmaker: { id: 447, name: 'Betclic.pt' } },
+            { bookmaker: { id: 16, name: 'bet365' } },
+          ],
+        },
+        odds: [
+          {
+            bookmakerId: 545,
+            bettingScope: 'FULL_TIME',
+            bettingType: 'HOME_DRAW_AWAY',
+            odds: [
+              { eventParticipantId: 'pH', value: '2.00', opening: '2.20', active: true },
+              { eventParticipantId: null, value: '3.40', opening: '3.40', active: true },
+              { eventParticipantId: 'pA', value: '3.80', opening: '3.50', active: true },
+            ],
+          },
+          {
+            bookmakerId: 16,
+            bettingScope: 'FULL_TIME',
+            bettingType: 'HOME_DRAW_AWAY',
+            odds: [
+              { eventParticipantId: 'pH', value: '2.50', opening: '2.50', active: true },
+              { eventParticipantId: null, value: '3.50', opening: '3.50', active: true },
+              { eventParticipantId: 'pA', value: '3.00', opening: '3.00', active: true },
+            ],
+          },
+          {
+            bookmakerId: 447,
+            bettingScope: 'FIRST_HALF',
+            bettingType: 'OVER_UNDER',
+            odds: [
+              { handicap: { value: '0.5' }, selection: 'OVER', value: '1.42', active: true },
+              { handicap: { value: '0.5' }, selection: 'UNDER', value: '2.75', active: true },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  const ptOnly = normalizeOddsPayload(payload, 'pH', 'pA', { region: 'pt' });
+  assert.equal(ptOnly.available, true);
+  assert.equal(ptOnly.bookmakerCount, 2);
+  assert.equal(ptOnly.byKey['1x2:1'].bestOdds, 2.0);
+  assert.equal(ptOnly.byKey['1x2:1'].bestBookmaker, 'Betano.pt');
+  assert.ok(ptOnly.byKey['1x2:1'].movePct < 0);
+  assert.ok(ptOnly.byKey['1x2:1'].marketFairProb > 0.45 && ptOnly.byKey['1x2:1'].marketFairProb < 0.55);
+  assert.equal(ptOnly.byKey['ht:over05'].bestOdds, 1.42);
+
+  const globalOdds = normalizeOddsPayload(payload, 'pH', 'pA', { region: 'global' });
+  assert.equal(globalOdds.bookmakerCount, 3);
+  assert.equal(globalOdds.byKey['1x2:1'].bestOdds, 2.5);
+
+  const betanoOnly = normalizeOddsPayload(payload, 'pH', 'pA', {
+    region: 'pt',
+    allowedBookmakerIds: ['545'],
+  });
+  assert.equal(betanoOnly.bookmakerCount, 1);
+  assert.equal(betanoOnly.byKey['1x2:1'].bestBookmaker, 'Betano.pt');
+  assert.equal(betanoOnly.byKey['ht:over05'], undefined);
+});
+
+test('expanded markets, joint combos, rest days, targetOdd builder, system bets & backtest metrics', () => {
+  const now = Date.now();
+  const mkRes = (id, hId, hName, aId, aName, hg, ag, daysAgo, hHt = 1, aHt = 0) => ({
+    eventId: id,
+    kickoffTs: now - daysAgo * 86400000,
+    kickoffIso: new Date(now - daysAgo * 86400000).toISOString(),
+    round: 'Round 1',
+    isQualification: false,
+    home: { id: hId, name: hName, shortName: hName.slice(0, 3).toUpperCase(), logo: null },
+    away: { id: aId, name: aName, shortName: aName.slice(0, 3).toUpperCase(), logo: null },
+    score: { home: hg, away: ag, homeHt: hHt, awayHt: aHt },
+  });
+
+  const results = [];
+  const teams = [['t1', 'Alpha'], ['t2', 'Beta'], ['t3', 'Gamma'], ['t4', 'Delta']];
+  let idx = 0;
+  for (let round = 1; round <= 6; round++) {
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = 0; j < teams.length; j++) {
+        if (i === j) continue;
+        idx += 1;
+        results.push(mkRes(`x${idx}`, teams[i][0], teams[i][1], teams[j][0], teams[j][1], i === 0 ? 2 : 1, j === 1 ? 0 : 1, 75 - idx));
+      }
+    }
+  }
+  const stats = buildLeagueStats(results);
+  const lastMatchMap = computeTeamLastMatchMap([results]);
+
+  const mkFx = (eventId, hIdx, aIdx, leagueId = 'premier-league', extra = {}) => {
+    const fx = {
+      eventId,
+      leagueId,
+      leagueName: leagueId,
+      leagueShort: leagueId.slice(0, 3).toUpperCase(),
+      leagueFlag: '⚽',
+      country: 'England',
+      round: 'Round 10',
+      kickoffTs: now + 2 * 86400000,
+      kickoffIso: new Date(now + 2 * 86400000).toISOString(),
+      home: { id: teams[hIdx][0], name: teams[hIdx][1], shortName: teams[hIdx][1].slice(0, 3).toUpperCase(), logo: null },
+      away: { id: teams[aIdx][0], name: teams[aIdx][1], shortName: teams[aIdx][1].slice(0, 3).toUpperCase(), logo: null },
+      ...extra,
+    };
+    fx.prediction = predictFixture(fx, stats, null, { lastMatchMap });
+    return fx;
+  };
+
+  const fixtures = [
+    mkFx('fx1', 0, 1, 'premier-league'),
+    mkFx('fx2', 2, 3, 'premier-league'),
+    mkFx('fx3', 1, 3, 'laliga'),
+    mkFx('fx4', 0, 2, 'fa-cup', { isCup: true }),
+  ];
+
+  // Check new matrix-derived probabilities & coherence
+  const p = fixtures[0].prediction.probs;
+  assert.ok(p.combo1Over15 <= p['1']);
+  assert.ok(p.combo1XUnder35 <= p['1X']);
+  assert.ok(p.homeOver05 > p.homeOver15);
+  assert.ok(p.htOver05 > p.htOver15);
+  assert.ok(fixtures[0].prediction.restDays.home !== null);
+
+  // Settle expanded markets
+  assert.equal(evaluateMarketOutcome('ah:home_-1.0', 2, 1), 'push');
+  assert.equal(evaluateMarketOutcome('ah:home_-1.0', 3, 1), 'won');
+  assert.equal(evaluateMarketOutcome('ah:home_-1.5', 2, 0), 'won');
+  assert.equal(evaluateMarketOutcome('team:home_over15', 2, 0), 'won');
+  assert.equal(evaluateMarketOutcome('combo:1_over15', 2, 0), 'won');
+  assert.equal(evaluateMarketOutcome('combo:1_over15', 1, 0), 'lost');
+  assert.equal(evaluateMarketOutcome('ht:1', 2, 2, { homeHt: 1, awayHt: 0 }), 'won');
+  assert.equal(evaluateMarketOutcome('ht:over05', 0, 0, { homeHt: 0, awayHt: 0 }), 'lost');
+
+  // EV blending
+  const ev = evaluateMarketOdds(0.6, { bestOdds: 2.1, bestBookmaker: 'Betano.pt', avgOdds: 2.0, marketFairProb: 0.5 }, 0.4);
+  assert.equal(ev.blendedProb, 0.56);
+  assert.ok(ev.evPct > 15);
+  assert.ok(ev.quarterKellyPct > 0);
+
+  // Builder filters: maxPerLeague, excludeCupsIntl, excludeTeamIds, target_odds, marketFocus
+  const filteredAcca = buildMultiAccumulator(fixtures, {
+    count: 5,
+    risk: 'medium',
+    maxPerLeague: 1,
+    excludeCupsIntl: true,
+    excludeTeamIds: ['t4'],
+  });
+  assert.ok(!filteredAcca.picks.some((pk) => pk.leagueId === 'fa-cup'));
+  assert.ok(!filteredAcca.picks.some((pk) => pk.home.id === 't4' || pk.away.id === 't4'));
+  assert.equal(filteredAcca.actualCount, 1);
+
+  const targetAcca = buildMultiAccumulator(fixtures, {
+    targetMode: 'target_odds',
+    targetOdd: 3.0,
+    risk: 'medium',
+  });
+  assert.ok(targetAcca.actualCount >= 2);
+  assert.ok(targetAcca.totalFairOdd >= 2.0);
+
+  const comboAcca = buildMultiAccumulator(fixtures, { count: 2, risk: 'medium', marketFocus: 'combos' });
+  assert.ok(comboAcca.picks.every((pk) => pk.key.startsWith('combo:')));
+
+  const htAcca = buildMultiAccumulator(fixtures, { count: 2, risk: 'medium', marketFocus: 'ht' });
+  assert.ok(htAcca.picks.every((pk) => pk.key.startsWith('ht:')));
+
+  // System combinations 2/3
+  const sys = computeSystemCombinations(
+    [
+      { prob: 0.7, bookieOdd: 1.5 },
+      { prob: 0.65, bookieOdd: 1.6 },
+      { prob: 0.6, bookieOdd: 1.75 },
+    ],
+    2,
+    9,
+  );
+  assert.equal(sys.comboCount, 3);
+  assert.equal(sys.stakePerCombo, 3);
+  assert.ok(sys.atLeastKProbPct > 65);
+
+  // Backtest Brier & LogLoss
+  const bt = computeLeagueBacktest(results, { minPriorMatches: 12 });
+  assert.ok(Number.isFinite(bt.brierScore) && bt.brierScore > 0);
+  assert.ok(Number.isFinite(bt.logLoss) && bt.logLoss > 0);
+  const agg = aggregateBacktestReports([bt, bt]);
+  assert.equal(agg.brierScore, bt.brierScore);
 });

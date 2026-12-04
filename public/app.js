@@ -2,9 +2,9 @@ const I18N = {
   pt: {
     pageTitle: 'PitchEdge — Gerador de Apostas Múltiplas',
     brandSub: 'Gerador Estatístico de Apostas Múltiplas',
-    statusConnecting: 'A ligar ao Flashscore...',
+    statusConnecting: 'A carregar jogos...',
     statusLoading: 'A gerar aposta múltipla...',
-    statusReady: '{count} jogos disponíveis · Flashscore',
+    statusReady: '{count} jogos disponíveis',
     statusError: 'Erro: {msg}',
     refreshBtn: '↻ Atualizar',
     refreshTitle: 'Atualizar dados do Flashscore',
@@ -117,6 +117,7 @@ const I18N = {
     probBreakdownTitle: 'Probabilidades Estatísticas por Mercado',
     formLetters: { W: 'V', D: 'E', L: 'D' },
     navBuilder: 'Gerador',
+    navFeatured: 'Destaques',
     navCompetitions: 'Competições',
     backToCompetition: '← Voltar à Competição',
     compDirTitle: 'Explorar Competições',
@@ -151,33 +152,104 @@ const I18N = {
     compPlayedSample: '{count} jogos analisados',
     compTabTrends: 'Tendências & Precisão',
     navAccuracy: 'Precisão',
+    settingsBtnLabel: '⚙️ Definições',
+    settingsTitle: 'Definições',
+    settingsSub: 'Escolha o idioma da aplicação e as casas de apostas utilizadas.',
+    settingsLangLabel: 'Idioma',
+    settingsCasinosLabel: 'Casas de Apostas Utilizadas',
+    settingsCasinosHint: 'Selecione as casas de apostas a incluir nas odds ao vivo e no boletim.',
+    settingsCasinosMinWarn: 'Mantenha pelo menos uma casa de apostas selecionada.',
+    settingsBackBtn: '← Voltar',
     slipBtnLabel: '🧾 Boletim',
     marketFocusLabel: 'Foco de Mercado',
     focusAll: 'Todos',
     focusGoals: 'Golos',
     focusResult: 'Resultado',
+    focusCombos: 'Combos SGP',
+    focusHt: '1ª Parte',
+    focusAh: 'Handicap',
     sampleQualityLabel: 'Qualidade da Amostra',
     qualAll: 'Todas',
     qualNoEarly: 'Sem Início Época',
     qualHigh: 'Só Ligas Top',
-    scheduleSpacingLabel: 'Horários',
-    staggeredBtn: '⏱ Jogos Sem Sobreposição',
+    oddsSourceLabel: 'Odds Ao Vivo',
+    oddsOff: 'Off',
+    oddsPt: 'Betano/Betclic',
+    oddsGlobal: 'Global',
+    scheduleSpacingLabel: 'Regras & Horários',
+    staggeredBtn: '⏱ Sem Sobreposição',
+    maxPerLeagueBtn: '🏆 Máx. 1/Liga',
+    excludeCupsBtn: '🚫 Sem Taças/Seleções',
+    favoritesOnlyBtn: '★ Favoritos',
+    modeCount: 'Nº Jogos',
+    modeTargetOdd: 'Odd Alvo',
+    targetOddSubtitle: '{actual} jogos · Alvo @{targetOdd} · Risco {risk}',
+    disclaimerWithOdds: 'Modelo Dixon-Coles ancorado em odds ao vivo ({region}). Verifique sempre os limites e odds finais na casa de apostas.',
+    bookieOddShort: 'Casa',
+    steamAlert: 'Queda',
+    restDaysTag: 'Descanso {days}d',
+    tagUnbeaten: '{team} {count}j invicta',
+    tagWinStreak: '{team} {count}V seguidas',
+    tagCongestion: '{team} {days}d descanso',
+    tagHighXg: 'Alto xG ({xg})',
+    banTeamBtn: '🚫 Excluir',
+    bannedTeamsLabel: 'Excluídos do Gerador:',
+    clearExclusionsBtn: 'Limpar Exclusões',
+    favAddTitle: 'Adicionar aos favoritos',
+    favRemoveTitle: 'Remover dos favoritos',
     lockBtn: '🔓 Fixar',
     lockedBtn: '🔒 Fixado',
     addToSlipBtn: '+ Boletim',
     inSlipBtn: '✓ No Boletim',
     loadAccaToSlipBtn: '🧾 Carregar no Boletim',
     saveAccaBtn: '💾 Guardar',
-    fairOddLabel: 'Odd Justa',
     highlightsTitle: 'Destaques Estatísticos do Período',
+    highlightsSub: 'Jogos em destaque calculados a partir dos próximos jogos no período e competições selecionadas.',
+    highlightsEmpty: 'Sem destaques estatísticos disponíveis para o período selecionado.',
     hlHighestXg: 'Maior xG Esperado',
     hlStrongestHome: 'Favorito Mais Forte em Casa',
     hlTopBtts: 'Top Ambas Marcam',
     hlTopOver25: 'Top +2.5 Golos',
     slipTitle: 'Boletim Personalizado',
-    slipTabActive: 'Boletim Atual',
+    slipTabActive: 'Boletim',
     slipTabSaved: 'Guardados',
+    slipTabBankroll: 'Banca & P&L',
+    slipModeAcca: 'Múltipla',
+    slipModeSystem: 'Sistema',
+    slipSystemKLabel: 'Combinação',
+    slipSystemCombos: 'Apostas',
+    slipSystemStakeEach: 'Por Aposta',
+    slipSystemAtLeastK: 'Prob. ≥ {k} certos',
+    slipSystemMinMax: 'Retorno Mín / Máx',
+    slipBankrollLabel: 'Banca Total (€)',
+    slipExportPng: '🖼 PNG',
+    slipExportPngDone: 'PNG transferido!',
     slipEmpty: 'O boletim está vazio. Adicione mercados a partir do Gerador, Competições ou Página do Jogo.',
+    bankrollSettledSlips: 'Boletins Fechados',
+    bankrollWinRate: 'Taxa Acerto',
+    bankrollNetProfit: 'Lucro Líquido',
+    bankrollRoi: 'ROI',
+    bankrollEquityTitle: 'Curva de Banca Acumulada (€)',
+    bankrollNoSettled: 'Guarde boletins e clique em "Verificar Resultados" para gerar o seu histórico de P&L.',
+    bankrollExportJson: '⬇ JSON',
+    bankrollExportCsv: '⬇ CSV',
+    bankrollImportJson: '⬆ Importar JSON',
+    bankrollImportOk: 'Histórico importado!',
+    bankrollImportErr: 'Ficheiro inválido.',
+    accBrierLabel: 'Brier Score',
+    accLogLossLabel: 'Log-Loss',
+    accCalCurveTitle: 'Curva de Calibração (Previsto vs Real)',
+    mpLiveOddsTitle: 'Comparação de Odds Ao Vivo',
+    mpOddsLoading: 'A carregar odds de casas de apostas...',
+    mpOddsUnavailable: 'Odds indisponíveis para este jogo neste momento.',
+    mpBestBookie: 'Melhor Casa',
+    mpOpeningMove: 'Abertura / Var.',
+    mpHtTitle: 'Projeção 1ª Parte (Intervalo)',
+    mpGroupCore: 'Principais',
+    mpGroupCombos: 'Combos SGP',
+    mpGroupAhTeam: 'Handicap & Equipa',
+    mpGroupHt: '1ª Parte',
+    reasonRest: '{team} só {days}d descanso',
     slipClear: 'Limpar',
     slipCopy: '📋 Copiar',
     slipSave: '💾 Guardar',
@@ -185,13 +257,15 @@ const I18N = {
     slipShare: '🔗 Partilhar',
     slipSharedMsg: 'Link copiado!',
     slipCombinedProb: 'Prob. Combinada',
-    slipFairOdd: 'Odd Justa Total',
     slipBookieOddLabel: 'Odd da Casa (Opcional)',
     slipBookieOddPlaceholder: 'Ex: 4.50',
+    slipBookiePickerLabel: 'Casa de Apostas (Odd Única)',
+    slipBookieBestBadge: 'Melhor Odd',
+    slipBookieLoading: 'A obter odds Betano & Betclic...',
+    slipBookieMissingLeg: 'Sem mercado',
+    slipBookieManual: 'Manual',
     slipLegOddPlaceholder: 'Odd',
     slipStakeLabel: 'Valor Apostado (€)',
-    slipEvLabel: 'Valor Esperado (EV)',
-    slipKellyLabel: '1/4 Kelly Sugerido',
     slipPotentialReturn: 'Retorno Potencial',
     slipCheckResults: '↻ Verificar Resultados',
     slipChecking: 'A verificar...',
@@ -246,9 +320,9 @@ const I18N = {
   en: {
     pageTitle: 'PitchEdge — Multi-Bet Statistical Builder',
     brandSub: 'Statistical Accumulator Builder (No Odds)',
-    statusConnecting: 'Connecting to Flashscore...',
+    statusConnecting: 'Loading matches...',
     statusLoading: 'Generating accumulator...',
-    statusReady: '{count} upcoming matches · Flashscore',
+    statusReady: '{count} upcoming matches',
     statusError: 'Error: {msg}',
     refreshBtn: '↻ Refresh',
     refreshTitle: 'Refresh Flashscore fixtures',
@@ -361,6 +435,7 @@ const I18N = {
     probBreakdownTitle: 'Statistical Probabilities by Market',
     formLetters: { W: 'W', D: 'D', L: 'L' },
     navBuilder: 'Builder',
+    navFeatured: 'Featured',
     navCompetitions: 'Competitions',
     backToCompetition: '← Back to Competition',
     compDirTitle: 'Browse Competitions',
@@ -395,25 +470,60 @@ const I18N = {
     compPlayedSample: '{count} matches analyzed',
     compTabTrends: 'Trends & Accuracy',
     navAccuracy: 'Accuracy',
+    settingsBtnLabel: '⚙️ Settings',
+    settingsTitle: 'Settings',
+    settingsSub: 'Choose your display language and active betting casinos.',
+    settingsLangLabel: 'Language',
+    settingsCasinosLabel: 'Betting Casinos Used',
+    settingsCasinosHint: 'Select which betting casinos to include in live odds and your bet slip.',
+    settingsCasinosMinWarn: 'At least one betting casino must remain ticked.',
+    settingsBackBtn: '← Back',
     slipBtnLabel: '🧾 Slip',
     marketFocusLabel: 'Market Focus',
     focusAll: 'All Markets',
     focusGoals: 'Goals',
     focusResult: 'Result',
+    focusCombos: 'SGP Combos',
+    focusHt: '1st Half',
+    focusAh: 'Handicap',
     sampleQualityLabel: 'Sample Quality',
     qualAll: 'All',
     qualNoEarly: 'No Early Season',
     qualHigh: 'Top Leagues Only',
-    scheduleSpacingLabel: 'Schedule',
-    staggeredBtn: '⏱ Non-Overlapping Kickoffs',
+    oddsSourceLabel: 'Live Odds',
+    oddsOff: 'Off',
+    oddsPt: 'Betano/Betclic',
+    oddsGlobal: 'Global',
+    scheduleSpacingLabel: 'Rules & Schedule',
+    staggeredBtn: '⏱ Non-Overlapping',
+    maxPerLeagueBtn: '🏆 Max 1/League',
+    excludeCupsBtn: '🚫 No Cups/Intl',
+    favoritesOnlyBtn: '★ Favorites',
+    modeCount: 'Match Count',
+    modeTargetOdd: 'Target Odd',
+    targetOddSubtitle: '{actual} legs · Target @{targetOdd} · {risk} Risk',
+    disclaimerWithOdds: 'Dixon-Coles model anchored with live market odds ({region}). Always verify final prices at your sportsbook.',
+    bookieOddShort: 'Bookie',
+    steamAlert: 'Steam',
+    restDaysTag: '{days}d rest',
+    tagUnbeaten: '{team} {count} unbeaten',
+    tagWinStreak: '{team} {count}W streak',
+    tagCongestion: '{team} {days}d rest',
+    tagHighXg: 'High xG ({xg})',
+    banTeamBtn: '🚫 Exclude',
+    bannedTeamsLabel: 'Excluded from Builder:',
+    clearExclusionsBtn: 'Clear Exclusions',
+    favAddTitle: 'Add to favorites',
+    favRemoveTitle: 'Remove from favorites',
     lockBtn: '🔓 Lock',
     lockedBtn: '🔒 Locked',
     addToSlipBtn: '+ Slip',
     inSlipBtn: '✓ In Slip',
     loadAccaToSlipBtn: '🧾 Load into Slip',
     saveAccaBtn: '💾 Save',
-    fairOddLabel: 'Fair Odd',
     highlightsTitle: 'Statistical Highlights in Window',
+    highlightsSub: 'Spotlight matchups computed from the upcoming fixtures in your selected window and competitions.',
+    highlightsEmpty: 'No statistical highlights available for the selected window.',
     hlHighestXg: 'Highest Expected Goals',
     hlStrongestHome: 'Strongest Home Favorite',
     hlTopBtts: 'Top BTTS Spot',
@@ -421,7 +531,43 @@ const I18N = {
     slipTitle: 'Custom Bet Slip',
     slipTabActive: 'Active Slip',
     slipTabSaved: 'Saved Slips',
+    slipTabBankroll: 'Bankroll & P&L',
+    slipModeAcca: 'Accumulator',
+    slipModeSystem: 'System',
+    slipSystemKLabel: 'System Type',
+    slipSystemCombos: 'Combos',
+    slipSystemStakeEach: 'Stake / Combo',
+    slipSystemAtLeastK: 'Prob. ≥ {k} hits',
+    slipSystemMinMax: 'Min / Max Return',
+    slipBankrollLabel: 'Bankroll (€)',
+    slipExportPng: '🖼 PNG',
+    slipExportPngDone: 'PNG downloaded!',
     slipEmpty: 'Your slip is empty. Add picks from the Builder, Competitions, or Match Page.',
+    bankrollSettledSlips: 'Settled Slips',
+    bankrollWinRate: 'Win Rate',
+    bankrollNetProfit: 'Net Profit',
+    bankrollRoi: 'ROI',
+    bankrollEquityTitle: 'Cumulative Bankroll Curve (€)',
+    bankrollNoSettled: 'Save slips and click "Check Results" to build your settled P&L history.',
+    bankrollExportJson: '⬇ JSON',
+    bankrollExportCsv: '⬇ CSV',
+    bankrollImportJson: '⬆ Import JSON',
+    bankrollImportOk: 'History imported!',
+    bankrollImportErr: 'Invalid JSON file.',
+    accBrierLabel: 'Brier Score',
+    accLogLossLabel: 'Log-Loss',
+    accCalCurveTitle: 'Calibration Curve (Predicted vs Actual)',
+    mpLiveOddsTitle: 'Live Bookmaker Odds Comparison',
+    mpOddsLoading: 'Loading bookmaker odds...',
+    mpOddsUnavailable: 'Live bookmaker odds unavailable for this match.',
+    mpBestBookie: 'Best Bookie',
+    mpOpeningMove: 'Open / Move',
+    mpHtTitle: '1st Half (HT) Projection',
+    mpGroupCore: 'Core',
+    mpGroupCombos: 'SGP Combos',
+    mpGroupAhTeam: 'AH & Team',
+    mpGroupHt: '1st Half',
+    reasonRest: '{team} only {days}d rest',
     slipClear: 'Clear',
     slipCopy: '📋 Copy',
     slipSave: '💾 Save',
@@ -429,13 +575,15 @@ const I18N = {
     slipShare: '🔗 Share',
     slipSharedMsg: 'Link copied!',
     slipCombinedProb: 'Combined Prob',
-    slipFairOdd: 'Total Fair Odd',
     slipBookieOddLabel: 'Bookie Odd (Optional)',
     slipBookieOddPlaceholder: 'e.g. 4.50',
+    slipBookiePickerLabel: 'Sportsbook (Single-Bookie Odd)',
+    slipBookieBestBadge: 'Best Odd',
+    slipBookieLoading: 'Fetching Betano & Betclic odds...',
+    slipBookieMissingLeg: 'N/A',
+    slipBookieManual: 'Manual',
     slipLegOddPlaceholder: 'Odd',
     slipStakeLabel: 'Stake (€)',
-    slipEvLabel: 'Expected Value (EV)',
-    slipKellyLabel: 'Suggested 1/4 Kelly',
     slipPotentialReturn: 'Potential Return',
     slipCheckResults: '↻ Check Results',
     slipChecking: 'Checking...',
@@ -563,10 +711,18 @@ const state = {
   dropdownOpen: false,
   days: '2',
   count: 5,
+  targetMode: 'count', // 'count' | 'target_odds'
+  targetOdd: 4.0,
   risk: 'medium',
   marketFocus: 'all',
   minQuality: 'all',
+  oddsMode: 'off', // 'off' | 'pt' | 'global'
   staggered: false,
+  maxPerLeague: false,
+  excludeCupsIntl: false,
+  favoritesOnly: false,
+  favoriteTeams: new Set(),
+  excludedTeams: new Map(), // id -> name
   seedOffset: 0,
   excludedIds: [],
   lockedPicks: new Map(),
@@ -588,11 +744,24 @@ const state = {
   savedSlips: [],
   slipDrawerOpen: false,
   slipTab: 'active',
+  slipMode: 'acca', // 'acca' | 'system'
+  slipSystemK: 2,
+  slipBookmaker: '', // bookmakerId (e.g. '545' Betano, '447' Betclic) or 'manual'
+  slipOddsLoading: false,
   slipBookieOdd: '',
   slipStake: 10,
+  bankroll: 100,
   slipToast: '',
   slipChecking: false,
+  enabledBookmakers: new Set(['545', '447']),
+  settingsNotice: '',
+  returnFromSettings: 'home',
 };
+
+const AVAILABLE_CASINOS = [
+  { id: '545', name: 'Betano.pt' },
+  { id: '447', name: 'Betclic.pt' },
+];
 
 try {
   const savedLang = localStorage.getItem('pitchedge_lang');
@@ -601,7 +770,284 @@ try {
   if (Array.isArray(savedSlip)) state.slip = savedSlip;
   const savedList = JSON.parse(localStorage.getItem('pitchedge_saved_slips') || '[]');
   if (Array.isArray(savedList)) state.savedSlips = savedList;
+  const savedBankroll = Number(localStorage.getItem('pitchedge_bankroll'));
+  if (Number.isFinite(savedBankroll) && savedBankroll > 0) state.bankroll = savedBankroll;
+  const savedFavs = JSON.parse(localStorage.getItem('pitchedge_fav_teams') || '[]');
+  if (Array.isArray(savedFavs)) state.favoriteTeams = new Set(savedFavs);
+  const savedExclTeams = JSON.parse(localStorage.getItem('pitchedge_excl_teams') || '[]');
+  if (Array.isArray(savedExclTeams)) {
+    savedExclTeams.forEach(([id, name]) => {
+      if (id) state.excludedTeams.set(id, name || id);
+    });
+  }
+  const savedBookies = JSON.parse(localStorage.getItem('pitchedge_bookmakers') || 'null');
+  if (Array.isArray(savedBookies)) {
+    const valid = savedBookies.map(String).filter((id) => AVAILABLE_CASINOS.some((c) => c.id === id));
+    if (valid.length > 0) state.enabledBookmakers = new Set(valid);
+  }
 } catch {}
+
+function getBookmakersParam() {
+  return [...state.enabledBookmakers].join(',');
+}
+
+function persistPreferences() {
+  try {
+    localStorage.setItem('pitchedge_bankroll', String(state.bankroll));
+    localStorage.setItem('pitchedge_fav_teams', JSON.stringify([...state.favoriteTeams]));
+    localStorage.setItem('pitchedge_excl_teams', JSON.stringify([...state.excludedTeams.entries()]));
+    localStorage.setItem('pitchedge_bookmakers', JSON.stringify([...state.enabledBookmakers]));
+  } catch {}
+}
+
+function isTeamFavorite(teamId) {
+  return Boolean(teamId && state.favoriteTeams.has(teamId));
+}
+
+function toggleFavoriteTeam(teamId) {
+  if (!teamId) return;
+  if (state.favoriteTeams.has(teamId)) state.favoriteTeams.delete(teamId);
+  else state.favoriteTeams.add(teamId);
+  persistPreferences();
+}
+
+function renderExclusionsBar() {
+  const bar = document.getElementById('exclusions-bar');
+  if (!bar) return;
+  if (state.excludedTeams.size === 0) {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    return;
+  }
+  bar.classList.remove('hidden');
+  bar.innerHTML = `
+    <span class="muted" style="font-size:12px;font-weight:600;">${escapeHtml(t('bannedTeamsLabel'))}</span>
+    ${[...state.excludedTeams.entries()]
+      .map(
+        ([id, name]) => `
+      <button type="button" class="excl-chip" data-unban-team="${escapeHtml(id)}">
+        <span>🚫 ${escapeHtml(name)}</span>
+        <span aria-hidden="true">✕</span>
+      </button>
+    `,
+      )
+      .join('')}
+    <button type="button" id="clear-exclusions-btn" class="btn btn-sm">${escapeHtml(t('clearExclusionsBtn'))}</button>
+  `;
+}
+
+function computeClientSystem(legs, k, totalStake = 10) {
+  const n = legs.length;
+  if (n < 2 || k < 1 || k > n) return null;
+  let comboCount = 1;
+  for (let i = 1; i <= k; i++) {
+    comboCount = Math.round((comboCount * (n - i + 1)) / i);
+  }
+  const stakePerCombo = comboCount > 0 ? totalStake / comboCount : 0;
+  let minComboReturn = Infinity;
+  let maxReturn = 0;
+
+  if (n <= 12) {
+    const backtrack = (start, curr) => {
+      if (curr.length === k) {
+        let cOdd = 1;
+        for (const leg of curr) {
+          const lo = Number(leg.bookieOdd) > 1 ? Number(leg.bookieOdd) : 1 / Math.max(0.02, leg.prob);
+          cOdd *= lo;
+        }
+        const ret = stakePerCombo * cOdd;
+        if (ret < minComboReturn) minComboReturn = ret;
+        maxReturn += ret;
+        return;
+      }
+      for (let i = start; i < n; i++) {
+        curr.push(legs[i]);
+        backtrack(i + 1, curr);
+        curr.pop();
+      }
+    };
+    backtrack(0, []);
+  }
+
+  const dp = new Array(n + 1).fill(0);
+  dp[0] = 1;
+  for (const leg of legs) {
+    const p = Math.max(0, Math.min(1, leg.prob));
+    for (let j = n; j >= 1; j--) {
+      dp[j] = dp[j] * (1 - p) + dp[j - 1] * p;
+    }
+    dp[0] *= 1 - p;
+  }
+  let atLeastK = 0;
+  for (let j = k; j <= n; j++) atLeastK += dp[j];
+
+  return {
+    k,
+    n,
+    comboCount,
+    stakePerCombo: Number(stakePerCombo.toFixed(2)),
+    atLeastKProbPct: Number((atLeastK * 100).toFixed(2)),
+    minWinReturn: Number((Number.isFinite(minComboReturn) ? minComboReturn : 0).toFixed(2)),
+    maxReturn: Number(maxReturn.toFixed(2)),
+  };
+}
+
+function getSlipSettlementInfo(slip) {
+  const legs = slip.legs || [];
+  if (legs.length === 0) return { status: 'pending', profit: 0, stake: 0, odd: null };
+  const anyLost = legs.some((l) => l.status === 'lost');
+  const allFinished = legs.every((l) => l.status === 'won' || l.status === 'push');
+  const stake = Number(slip.stake) > 0 ? Number(slip.stake) : 10;
+  const effectiveOdd = Number(slip.bookieOdd) > 1 ? Number(slip.bookieOdd) : null;
+
+  if (anyLost) {
+    return { status: 'lost', profit: effectiveOdd ? -stake : 0, stake, odd: effectiveOdd };
+  }
+  if (allFinished) {
+    let wonOdd = 1;
+    const hasPerLegOdds = legs.every((l) => Number(l.bookieOdd) > 1);
+    if (hasPerLegOdds) {
+      for (const l of legs) {
+        if (l.status === 'won') wonOdd *= Number(l.bookieOdd);
+      }
+    } else if (effectiveOdd) {
+      const pushCount = legs.filter((l) => l.status === 'push').length;
+      wonOdd = pushCount === legs.length ? 1 : effectiveOdd;
+    } else {
+      return { status: 'won', profit: 0, stake, odd: null };
+    }
+    const profit = stake * wonOdd - stake;
+    return { status: 'won', profit, stake, odd: wonOdd };
+  }
+  return { status: 'pending', profit: 0, stake, odd: effectiveOdd };
+}
+
+function computeBankrollMetrics() {
+  const ordered = state.savedSlips.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  let settledCount = 0;
+  let wonCount = 0;
+  let totalStaked = 0;
+  let netProfit = 0;
+  let equity = Number(state.bankroll) || 100;
+  const equityPoints = [{ label: 'Start', value: equity }];
+
+  for (const slip of ordered) {
+    const info = getSlipSettlementInfo(slip);
+    if (info.status === 'pending') continue;
+    settledCount += 1;
+    if (info.status === 'won') wonCount += 1;
+    totalStaked += info.stake;
+    netProfit += info.profit;
+    equity += info.profit;
+    equityPoints.push({
+      label: slip.name || `#${settledCount}`,
+      value: Number(equity.toFixed(2)),
+    });
+  }
+
+  return {
+    settledCount,
+    wonCount,
+    lostCount: settledCount - wonCount,
+    winRatePct: settledCount ? Number(((wonCount / settledCount) * 100).toFixed(1)) : 0,
+    totalStaked: Number(totalStaked.toFixed(2)),
+    netProfit: Number(netProfit.toFixed(2)),
+    roiPct: totalStaked > 0 ? Number(((netProfit / totalStaked) * 100).toFixed(1)) : 0,
+    equityPoints,
+  };
+}
+
+function downloadTextFile(filename, text, mime = 'application/json') {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportSlipAsPng(legs) {
+  if (!legs || legs.length === 0) return;
+  const width = 680;
+  const rowH = 58;
+  const headerH = 92;
+  const footerH = 74;
+  const height = headerH + legs.length * rowH + footerH;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#090e1a';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#11192c';
+  ctx.fillRect(16, 16, width - 32, height - 32);
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(16, 16, width - 32, height - 32);
+
+  ctx.fillStyle = '#10b981';
+  ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+  ctx.fillText('PitchEdge Slip', 36, 52);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '13px Inter, system-ui, sans-serif';
+  ctx.fillText(new Date().toLocaleString(), 36, 74);
+
+  legs.forEach((leg, i) => {
+    const y = headerH + i * rowH;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'transparent';
+    ctx.fillRect(28, y, width - 56, rowH - 6);
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = 'bold 14px Inter, system-ui, sans-serif';
+    ctx.fillText(`${i + 1}. ${leg.home.name} vs ${leg.away.name}`, 40, y + 22);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '13px Inter, system-ui, sans-serif';
+    ctx.fillText(translateSelection(leg.key, leg, leg.label), 40, y + 42);
+
+    const rightText = Number(leg.bookieOdd) > 1 ? `${leg.probPct}% · @${Number(leg.bookieOdd).toFixed(2)}` : `${leg.probPct}%`;
+    ctx.fillStyle = Number(leg.bookieOdd) > 1 ? '#f59e0b' : '#10b981';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(rightText, width - 40, y + 32);
+    ctx.textAlign = 'left';
+  });
+
+  const combinedProb = legs.reduce((a, b) => a * b.prob, 1);
+  const legOddsComplete = legs.every((l) => Number(l.bookieOdd) > 1);
+  const totalBookieOdd = legOddsComplete
+    ? legs.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+    : Number(state.slipBookieOdd);
+  const fy = headerH + legs.length * rowH + 14;
+  ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+  ctx.beginPath();
+  ctx.moveTo(36, fy);
+  ctx.lineTo(width - 36, fy);
+  ctx.stroke();
+
+  ctx.fillStyle = '#10b981';
+  ctx.font = 'bold 15px Inter, system-ui, sans-serif';
+  ctx.fillText(`${t('slipCombinedProb')}: ${(combinedProb * 100).toFixed(2)}%`, 36, fy + 30);
+
+  if (Number.isFinite(totalBookieOdd) && totalBookieOdd > 1) {
+    ctx.fillStyle = '#f59e0b';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${t('bookieOddShort')}: @${totalBookieOdd.toFixed(2)}`, width - 36, fy + 30);
+    ctx.textAlign = 'left';
+  }
+
+  const link = document.createElement('a');
+  link.download = `pitchedge-slip-${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
 
 function persistSlip() {
   try {
@@ -615,26 +1061,6 @@ function persistSavedSlips() {
   try {
     localStorage.setItem('pitchedge_saved_slips', JSON.stringify(state.savedSlips));
   } catch {}
-}
-
-function formatFairOdd(prob) {
-  if (!Number.isFinite(prob) || prob <= 0) return '—';
-  return (1 / prob).toFixed(2);
-}
-
-function computeEvMetrics(prob, bookieOdd, stake = 10) {
-  const odd = Number(bookieOdd);
-  if (!Number.isFinite(prob) || prob <= 0 || !Number.isFinite(odd) || odd <= 1) {
-    return null;
-  }
-  const ev = prob * odd - 1;
-  const kelly = Math.max(0, ev / (odd - 1));
-  return {
-    evPct: Number((ev * 100).toFixed(1)),
-    quarterKellyPct: Number((kelly * 0.25 * 100).toFixed(1)),
-    potentialReturn: Number((Math.max(0, Number(stake) || 0) * odd).toFixed(2)),
-    isPositive: ev > 0,
-  };
 }
 
 function encodeSlipShareHash(legs) {
@@ -744,6 +1170,32 @@ function translateSelection(key, fx, fallback = '') {
       case 'dc:12': return 'Casa ou Fora (12)';
       case 'dnb:1': return `${homeName} (Empate Anula)`;
       case 'dnb:2': return `${awayName} (Empate Anula)`;
+      case 'team:home_over05': return `${homeShort} +0.5 Golos`;
+      case 'team:home_over15': return `${homeShort} +1.5 Golos`;
+      case 'team:away_over05': return `${awayShort} +0.5 Golos`;
+      case 'team:away_over15': return `${awayShort} +1.5 Golos`;
+      case 'ah:home_-0.5': return `${homeShort} -0.5 HA`;
+      case 'ah:away_+0.5': return `${awayShort} +0.5 HA`;
+      case 'ah:home_+0.5': return `${homeShort} +0.5 HA`;
+      case 'ah:away_-0.5': return `${awayShort} -0.5 HA`;
+      case 'ah:home_-1.0': return `${homeShort} -1.0 HA`;
+      case 'ah:away_+1.0': return `${awayShort} +1.0 HA`;
+      case 'ah:home_-1.5': return `${homeShort} -1.5 HA`;
+      case 'ah:away_+1.5': return `${awayShort} +1.5 HA`;
+      case 'combo:1_over15': return `${homeShort} & +1.5 Golos`;
+      case 'combo:2_over15': return `${awayShort} & +1.5 Golos`;
+      case 'combo:1_btts': return `${homeShort} & Ambas Marcam`;
+      case 'combo:2_btts': return `${awayShort} & Ambas Marcam`;
+      case 'combo:1X_under35': return `1X & -3.5 Golos`;
+      case 'combo:X2_under35': return `X2 & -3.5 Golos`;
+      case 'combo:1X_over15': return `1X & +1.5 Golos`;
+      case 'combo:X2_over15': return `X2 & +1.5 Golos`;
+      case 'ht:1': return `1ªP Vitória ${homeShort}`;
+      case 'ht:X': return '1ªP Empate';
+      case 'ht:2': return `1ªP Vitória ${awayShort}`;
+      case 'ht:over05': return '1ªP +0.5 Golos';
+      case 'ht:over15': return '1ªP +1.5 Golos';
+      case 'ht:under15': return '1ªP -1.5 Golos';
       default: return fallback;
     }
   }
@@ -764,6 +1216,32 @@ function translateSelection(key, fx, fallback = '') {
     case 'dc:12': return 'Home or Away (12)';
     case 'dnb:1': return `${homeName} DNB`;
     case 'dnb:2': return `${awayName} DNB`;
+    case 'team:home_over05': return `${homeShort} Over 0.5`;
+    case 'team:home_over15': return `${homeShort} Over 1.5`;
+    case 'team:away_over05': return `${awayShort} Over 0.5`;
+    case 'team:away_over15': return `${awayShort} Over 1.5`;
+    case 'ah:home_-0.5': return `${homeShort} -0.5 AH`;
+    case 'ah:away_+0.5': return `${awayShort} +0.5 AH`;
+    case 'ah:home_+0.5': return `${homeShort} +0.5 AH`;
+    case 'ah:away_-0.5': return `${awayShort} -0.5 AH`;
+    case 'ah:home_-1.0': return `${homeShort} -1.0 AH`;
+    case 'ah:away_+1.0': return `${awayShort} +1.0 AH`;
+    case 'ah:home_-1.5': return `${homeShort} -1.5 AH`;
+    case 'ah:away_+1.5': return `${awayShort} +1.5 AH`;
+    case 'combo:1_over15': return `${homeShort} & Over 1.5`;
+    case 'combo:2_over15': return `${awayShort} & Over 1.5`;
+    case 'combo:1_btts': return `${homeShort} & BTTS`;
+    case 'combo:2_btts': return `${awayShort} & BTTS`;
+    case 'combo:1X_under35': return `1X & Under 3.5`;
+    case 'combo:X2_under35': return `X2 & Under 3.5`;
+    case 'combo:1X_over15': return `1X & Over 1.5`;
+    case 'combo:X2_over15': return `X2 & Over 1.5`;
+    case 'ht:1': return `1H ${homeShort} Win`;
+    case 'ht:X': return '1H Draw';
+    case 'ht:2': return `1H ${awayShort} Win`;
+    case 'ht:over05': return '1H Over 0.5';
+    case 'ht:over15': return '1H Over 1.5';
+    case 'ht:under15': return '1H Under 1.5';
     default: return fallback;
   }
 }
@@ -784,6 +1262,18 @@ function formatReason(reason) {
   if (reason.type === 'btts') {
     return t('reasonBtts', { pct: reason.pct });
   }
+  if (reason.type === 'rest') {
+    return t('reasonRest', { team: reason.teamShort, days: reason.days });
+  }
+  return '';
+}
+
+function formatContextTag(tag) {
+  if (!tag) return '';
+  if (tag.type === 'unbeaten') return t('tagUnbeaten', { team: tag.teamShort, count: tag.count });
+  if (tag.type === 'winStreak') return t('tagWinStreak', { team: tag.teamShort, count: tag.count });
+  if (tag.type === 'congestion') return t('tagCongestion', { team: tag.teamShort, days: tag.days });
+  if (tag.type === 'highXg') return t('tagHighXg', { xg: tag.xg });
   return '';
 }
 
@@ -862,6 +1352,7 @@ function setLanguage(lang) {
   renderFixtures();
   if (state.activeView === 'competitions') renderCompetitionsView();
   if (state.activeView === 'accuracy') renderAccuracyView();
+  if (state.activeView === 'settings') renderSettingsView();
   if (state.teamPage) renderTeamPage();
   if (state.matchPage) renderMatchPage();
   if (state.slipDrawerOpen) renderSlipDrawer();
@@ -947,6 +1438,28 @@ function syncCountUI() {
   });
 }
 
+function syncTargetModeUI() {
+  const isTargetOdd = state.targetMode === 'target_odds';
+  const countBody = document.getElementById('count-controls-body');
+  const countStepper = document.getElementById('count-stepper-wrap');
+  const oddBody = document.getElementById('target-odd-controls-body');
+  const oddWrap = document.getElementById('target-odd-input-wrap');
+  const oddInput = document.getElementById('target-odd-input');
+  if (countBody) countBody.classList.toggle('hidden', isTargetOdd);
+  if (countStepper) countStepper.classList.toggle('hidden', isTargetOdd);
+  if (oddBody) oddBody.classList.toggle('hidden', !isTargetOdd);
+  if (oddWrap) oddWrap.classList.toggle('hidden', !isTargetOdd);
+  if (oddInput && document.activeElement !== oddInput) {
+    oddInput.value = Number(state.targetOdd).toFixed(2);
+  }
+  document.querySelectorAll('#target-mode-toggle button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.targetMode === state.targetMode);
+  });
+  document.querySelectorAll('#target-odd-presets button').forEach((b) => {
+    b.classList.toggle('active', Math.abs(Number(b.dataset.targetOdd) - state.targetOdd) < 0.05);
+  });
+}
+
 function renderFormDots(form) {
   if (!form || form.length === 0) return '';
   const letters = I18N[state.lang].formLetters;
@@ -960,14 +1473,29 @@ function renderFormDots(form) {
 }
 
 function renderDailyHighlights() {
-  const section = document.getElementById('highlights-section');
   const container = document.getElementById('highlights-container');
-  if (!section || !container) return;
+  if (!container) return;
 
-  const list = state.highlights || [];
+  if (state.loading && state.fixtures.length === 0) {
+    container.innerHTML = `<section class="card"><div class="loading-box">${escapeHtml(t('loadingFixtures'))}</div></section>`;
+    return;
+  }
+
+  const list = (state.highlights || [])
+    .slice()
+    .sort((a, b) => (a.fixture?.kickoffTs || 0) - (b.fixture?.kickoffTs || 0));
   if (list.length === 0) {
-    section.classList.add('hidden');
-    container.innerHTML = '';
+    container.innerHTML = `
+      <section class="card">
+        <div class="section-header-row">
+          <div>
+            <h1>${escapeHtml(t('highlightsTitle'))}</h1>
+            <p class="muted">${escapeHtml(t('highlightsSub'))}</p>
+          </div>
+        </div>
+        <div class="empty-hint">${escapeHtml(t('highlightsEmpty'))}</div>
+      </section>
+    `;
     return;
   }
 
@@ -978,32 +1506,51 @@ function renderDailyHighlights() {
     topOver25: { icon: '⚡', key: 'hlTopOver25' },
   };
 
-  section.classList.remove('hidden');
   container.innerHTML = `
-    <div class="highlights-header">
-      <span class="control-label">${escapeHtml(t('highlightsTitle'))}</span>
-    </div>
-    <div class="highlights-grid">
-      ${list
-        .map((item) => {
-          const fx = item.fixture;
-          const meta = labelMap[item.kind] || { icon: '✨', key: item.kind };
-          const leagueObj = findLeague(fx.leagueId);
-          const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
-          return `
-            <button type="button" class="highlight-card" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
-              <div class="hl-top">
-                <span class="hl-tag">${meta.icon} ${escapeHtml(t(meta.key))}</span>
-                <span class="hl-metric mono">${escapeHtml(item.metric)}</span>
-              </div>
-              <div class="hl-match">${escapeHtml(fx.home.shortName)} vs ${escapeHtml(fx.away.shortName)}</div>
-              <div class="hl-meta">${fx.leagueFlag} ${escapeHtml(displayLeague)} · ${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</div>
-            </button>
-          `;
-        })
-        .join('')}
-    </div>
+    <section class="card">
+      <div class="section-header-row" style="margin-bottom:14px;">
+        <div>
+          <h1>${escapeHtml(t('highlightsTitle'))}</h1>
+          <p class="muted">${escapeHtml(t('highlightsSub'))}</p>
+        </div>
+        <span class="comp-active-pill">${escapeHtml(t('availableWindowHint', { count: state.fixtures.length }))}</span>
+      </div>
+      <div class="highlights-grid">
+        ${list
+          .map((item) => {
+            const fx = item.fixture;
+            const meta = labelMap[item.kind] || { icon: '✨', key: item.kind };
+            const leagueObj = findLeague(fx.leagueId);
+            const displayLeague = leagueObj ? getLeagueDisplayName(leagueObj) : fx.leagueName;
+            return `
+              <button type="button" class="highlight-card" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
+                <div class="hl-top">
+                  <span class="hl-tag">${meta.icon} ${escapeHtml(t(meta.key))}</span>
+                  <span class="hl-metric mono">${escapeHtml(item.metric)}</span>
+                </div>
+                <div class="hl-match">${escapeHtml(fx.home.shortName)} vs ${escapeHtml(fx.away.shortName)}</div>
+                <div class="hl-meta">${fx.leagueFlag} ${escapeHtml(displayLeague)} · ${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</div>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
   `;
+}
+
+function openFeaturedView(pushHash = true) {
+  state.matchPage = null;
+  state.teamPage = null;
+  state.returnToCompetitionId = null;
+  state.returnContext = null;
+  state.activeView = 'featured';
+  if (pushHash && window.location.hash !== '#featured') {
+    window.history.pushState(null, '', '#featured');
+  }
+  syncMainViews();
+  renderDailyHighlights();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function isPickInSlip(eventId, key) {
@@ -1032,42 +1579,58 @@ function renderAccumulator() {
   }
 
   const riskText = getRiskLabel(acca.risk);
-  const combinedProb = acca.picks.reduce((acc, p) => acc * p.prob, 1);
-  const totalFairOdd = formatFairOdd(combinedProb);
+  const hasBookieOdd = Number(acca.totalBookieOdd) > 1;
+  const subtitleText =
+    acca.targetMode === 'target_odds'
+      ? t('targetOddSubtitle', { actual: acca.actualCount, targetOdd: Number(acca.targetOdd || state.targetOdd).toFixed(2), risk: riskText })
+      : t('accaSubtitle', { actual: acca.actualCount, requested: acca.requestedCount, risk: riskText });
+
   const fewerNotice =
-    acca.actualCount < acca.requestedCount
+    acca.targetMode !== 'target_odds' && acca.actualCount < acca.requestedCount
       ? `<div class="acca-notice">${escapeHtml(
           t('fewerGamesNotice', { actual: acca.actualCount, requested: acca.requestedCount }),
         )}</div>`
       : '';
 
+  const disclaimerText =
+    state.oddsMode !== 'off'
+      ? t('disclaimerWithOdds', { region: state.oddsMode === 'pt' ? 'Betano/Betclic PT' : 'Global' })
+      : t('disclaimerNote');
+
   container.innerHTML = `
     <div class="acca-summary-bar">
       <div class="acca-title-wrap">
         <h2>${escapeHtml(t('accaTitle'))}</h2>
-        <p class="muted">${escapeHtml(t('accaSubtitle', { actual: acca.actualCount, requested: acca.requestedCount, risk: riskText }))}</p>
+        <p class="muted">${escapeHtml(subtitleText)}</p>
       </div>
       <div class="acca-stats">
         <div class="stat-chip">
           <span>${escapeHtml(t('statLegs'))}</span>
-          <strong>${acca.actualCount} / ${acca.requestedCount}</strong>
+          <strong>${acca.actualCount}${acca.targetMode === 'target_odds' ? '' : ` / ${acca.requestedCount}`}</strong>
         </div>
         <div class="stat-chip">
           <span>${escapeHtml(t('statCombinedProb'))}</span>
           <strong class="text-emerald">${acca.combinedWinProbPct}%</strong>
         </div>
-        <div class="stat-chip">
-          <span>${escapeHtml(t('slipFairOdd'))}</span>
-          <strong class="text-amber mono">${totalFairOdd}</strong>
-        </div>
-        <div class="stat-chip">
-          <span>${escapeHtml(t('statAvgProb'))}</span>
-          <strong class="text-sky">${acca.avgLegProbPct}%</strong>
-        </div>
-        <div class="stat-chip">
-          <span>${escapeHtml(t('statAvgXg'))}</span>
-          <strong>${acca.avgXgTotal}</strong>
-        </div>
+        ${
+          hasBookieOdd
+            ? `
+          <div class="stat-chip">
+            <span>${escapeHtml(t('bookieOddShort'))}</span>
+            <strong class="text-sky mono">@${Number(acca.totalBookieOdd).toFixed(2)}</strong>
+          </div>
+        `
+            : `
+          <div class="stat-chip">
+            <span>${escapeHtml(t('statAvgProb'))}</span>
+            <strong class="text-sky">${acca.avgLegProbPct}%</strong>
+          </div>
+          <div class="stat-chip">
+            <span>${escapeHtml(t('statAvgXg'))}</span>
+            <strong>${acca.avgXgTotal}</strong>
+          </div>
+        `
+        }
       </div>
     </div>
 
@@ -1081,36 +1644,61 @@ function renderAccumulator() {
           const selText = translateSelection(pick.key, pick, pick.label);
           const isLocked = state.lockedPicks.has(pick.eventId);
           const inSlip = isPickInSlip(pick.eventId, pick.key);
+          const hFav = isTeamFavorite(pick.home.id);
+          const aFav = isTeamFavorite(pick.away.id);
+          const od = pick.odds;
           return `
             <article class="acca-item ${isLocked ? 'is-locked' : ''}" data-open-match="${pick.eventId}" data-league="${pick.leagueId}">
               <div class="acca-index">${idx + 1}</div>
               <div class="acca-match-col">
                 <div class="acca-meta">
                   ${pick.leagueFlag} ${escapeHtml(displayLeague)} · ${escapeHtml(formatKickoffDateTime(pick.kickoffTs))}
+                  ${
+                    pick.restDays?.homeCongested || pick.restDays?.awayCongested
+                      ? `<span class="congestion-pill">⏱ ${escapeHtml(
+                          pick.restDays.homeCongested
+                            ? `${pick.home.shortName} ${pick.restDays.home}d`
+                            : `${pick.away.shortName} ${pick.restDays.away}d`,
+                        )}</span>`
+                      : ''
+                  }
                 </div>
                 <div class="acca-teams-inline">
                   <span class="team-inline">
                     ${pick.home.logo ? `<img class="team-logo" src="${pick.home.logo}" alt="" />` : ''}
                     <span>${escapeHtml(pick.home.name)}</span>
+                    <button type="button" class="fav-star-btn ${hFav ? 'is-fav' : ''}" data-fav-team="${escapeHtml(pick.home.id)}" title="${escapeHtml(hFav ? t('favRemoveTitle') : t('favAddTitle'))}">★</button>
                   </span>
                   <span class="muted">vs</span>
                   <span class="team-inline">
                     ${pick.away.logo ? `<img class="team-logo" src="${pick.away.logo}" alt="" />` : ''}
                     <span>${escapeHtml(pick.away.name)}</span>
+                    <button type="button" class="fav-star-btn ${aFav ? 'is-fav' : ''}" data-fav-team="${escapeHtml(pick.away.id)}" title="${escapeHtml(aFav ? t('favRemoveTitle') : t('favAddTitle'))}">★</button>
                   </span>
                 </div>
                 <div class="acca-reasons">
                   ${(pick.reasons || [])
                     .map((r) => `<span class="reason-tag">${escapeHtml(formatReason(r))}</span>`)
                     .join('')}
+                  ${
+                    od?.steamAlert
+                      ? `<span class="reason-tag steam-tag">↘ ${escapeHtml(t('steamAlert'))} ${od.movePct}%</span>`
+                      : ''
+                  }
                 </div>
               </div>
               <div class="acca-pick-col">
                 <span class="pick-badge ${acca.risk}">${escapeHtml(selText)}</span>
                 <span class="prob-line">
                   ${escapeHtml(t('confidenceLabel'))}: <strong>${pick.probPct}%</strong>
-                  · ${escapeHtml(t('fairOddLabel'))}: <strong class="mono text-amber">${formatFairOdd(pick.prob)}</strong>
                 </span>
+                ${
+                  od
+                    ? `<span class="prob-line odds-live-line">
+                        <strong>${escapeHtml(od.bestBookmaker)}</strong>: <strong class="mono text-sky">@${od.bestOdds.toFixed(2)}</strong>
+                      </span>`
+                    : ''
+                }
               </div>
               <div class="acca-actions-col">
                 <button
@@ -1136,6 +1724,17 @@ function renderAccumulator() {
                 >
                   ${escapeHtml(t('swapBtn'))}
                 </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-ban"
+                  data-ban-home="${escapeHtml(pick.home.id)}"
+                  data-ban-home-name="${escapeHtml(pick.home.name)}"
+                  data-ban-away="${escapeHtml(pick.away.id)}"
+                  data-ban-away-name="${escapeHtml(pick.away.name)}"
+                  title="${escapeHtml(t('banTeamBtn'))}"
+                >
+                  🚫
+                </button>
               </div>
             </article>
           `;
@@ -1144,7 +1743,7 @@ function renderAccumulator() {
     </div>
 
     <div class="acca-footer">
-      <span class="disclaimer-note">${escapeHtml(t('disclaimerNote'))}</span>
+      <span class="disclaimer-note">${escapeHtml(disclaimerText)}</span>
       <div class="acca-footer-actions">
         <button type="button" id="load-acca-slip-btn" class="btn btn-primary">${escapeHtml(t('loadAccaToSlipBtn'))}</button>
         <button type="button" id="save-acca-btn" class="btn">${escapeHtml(t('saveAccaBtn'))}</button>
@@ -1161,17 +1760,31 @@ function renderFixtureRow(fx, { showLeague = true, showRound = false } = {}) {
   const subLabel = showRound
     ? formatRoundLabel(fx.round) || fx.stage || displayLeague
     : `${fx.leagueFlag} ${displayLeague}`;
+  const hFav = isTeamFavorite(fx.home.id);
+  const aFav = isTeamFavorite(fx.away.id);
+  const tags = fx.prediction.contextTags || [];
+  const odds1x2 = fx.odds?.scopes?.FULL_TIME?.['1x2'];
+
   return `
     <article class="compact-fixture-row" data-open-match="${fx.eventId}" data-league="${fx.leagueId}">
       <div class="cf-meta">
         <span class="cf-time">${escapeHtml(formatKickoffDateTime(fx.kickoffTs))}</span>
         ${showLeague || showRound ? `<span class="cf-sub">${showLeague ? fx.leagueFlag + ' ' : ''}${escapeHtml(subLabel)}</span>` : ''}
+        ${
+          tags.length > 0
+            ? `<div class="cf-tags">${tags
+                .slice(0, 2)
+                .map((tg) => `<span class="cf-tag ${tg.type === 'congestion' ? 'is-warn' : ''}">${escapeHtml(formatContextTag(tg))}</span>`)
+                .join('')}</div>`
+            : ''
+        }
       </div>
       <div class="cf-teams">
         <div class="cf-team-row">
           <div class="team-inline">
             ${fx.home.logo ? `<img class="team-logo" src="${fx.home.logo}" alt="" loading="lazy" />` : ''}
             <span class="cf-team-name">${escapeHtml(fx.home.name)}</span>
+            <button type="button" class="fav-star-btn ${hFav ? 'is-fav' : ''}" data-fav-team="${escapeHtml(fx.home.id)}" title="${escapeHtml(hFav ? t('favRemoveTitle') : t('favAddTitle'))}">★</button>
           </div>
           ${renderFormDots(fx.prediction.homeForm)}
         </div>
@@ -1179,6 +1792,7 @@ function renderFixtureRow(fx, { showLeague = true, showRound = false } = {}) {
           <div class="team-inline">
             ${fx.away.logo ? `<img class="team-logo" src="${fx.away.logo}" alt="" loading="lazy" />` : ''}
             <span class="cf-team-name">${escapeHtml(fx.away.name)}</span>
+            <button type="button" class="fav-star-btn ${aFav ? 'is-fav' : ''}" data-fav-team="${escapeHtml(fx.away.id)}" title="${escapeHtml(aFav ? t('favRemoveTitle') : t('favAddTitle'))}">★</button>
           </div>
           ${renderFormDots(fx.prediction.awayForm)}
         </div>
@@ -1198,6 +1812,15 @@ function renderFixtureRow(fx, { showLeague = true, showRound = false } = {}) {
           <span>${Math.round(p.X * 100)}%</span>
           <span>${Math.round(p['2'] * 100)}%</span>
         </div>
+        ${
+          odds1x2
+            ? `<div class="prob-labels mono text-amber" style="margin-top:2px;">
+                <span>@${odds1x2['1'].bestOdds.toFixed(2)}</span>
+                <span>@${odds1x2.X.bestOdds.toFixed(2)}</span>
+                <span>@${odds1x2['2'].bestOdds.toFixed(2)}</span>
+              </div>`
+            : ''
+        }
       </div>
       <div>
         <span class="btn btn-sm">→</span>
@@ -1215,6 +1838,9 @@ function renderFixtures() {
 
   const q = state.search.trim().toLowerCase();
   const list = state.fixtures.filter((fx) => {
+    if (state.favoritesOnly && !isTeamFavorite(fx.home.id) && !isTeamFavorite(fx.away.id)) {
+      return false;
+    }
     if (!q) return true;
     const leagueObj = findLeague(fx.leagueId);
     const hay = `${fx.home.name} ${fx.away.name} ${fx.leagueName} ${getLeagueDisplayName(leagueObj)}`.toLowerCase();
@@ -1235,22 +1861,27 @@ function mergeLockedPicksIntoAcca(acca, fixtures) {
   const locked = [...state.lockedPicks.values()].filter((p) => fixtureIds.has(p.eventId));
   if (locked.length === 0) return acca;
 
+  const capCount = state.targetMode === 'target_odds' ? Math.max(locked.length, acca.picks?.length || 2) : state.count;
   const lockedIds = new Set(locked.map((p) => p.eventId));
-  const remainingSlots = Math.max(0, state.count - locked.length);
+  const remainingSlots = Math.max(0, capCount - locked.length);
   const fresh = (acca.picks || [])
     .filter((p) => !lockedIds.has(p.eventId))
     .slice(0, remainingSlots);
-  const merged = [...locked.slice(0, state.count), ...fresh].sort(
+  const merged = [...locked.slice(0, capCount), ...fresh].sort(
     (a, b) => a.kickoffTs - b.kickoffTs,
   );
 
   let combinedProb = merged.length > 0 ? 1 : 0;
+  let combinedBookie = merged.length > 0 ? 1 : 0;
+  let allHaveOdds = merged.length > 0;
   let sumProb = 0;
   let sumXg = 0;
   for (const p of merged) {
     combinedProb *= p.prob;
     sumProb += p.prob;
     sumXg += p.xgTotal || 0;
+    if (p.odds?.bestOdds > 1) combinedBookie *= p.odds.bestOdds;
+    else allHaveOdds = false;
   }
   const rawCombinedPct = combinedProb * 100;
   const combinedWinProbPct =
@@ -1259,11 +1890,13 @@ function mergeLockedPicksIntoAcca(acca, fixtures) {
       : rawCombinedPct >= 0.05
         ? Number(rawCombinedPct.toFixed(2))
         : Number(rawCombinedPct.toFixed(4));
+  const totalBookieOdd = allHaveOdds ? Number(combinedBookie.toFixed(2)) : null;
 
   return {
     ...acca,
     actualCount: merged.length,
     combinedWinProbPct,
+    totalBookieOdd,
     avgLegProbPct: merged.length ? Number(((sumProb / merged.length) * 100).toFixed(1)) : 0,
     avgXgTotal: merged.length ? Number((sumXg / merged.length).toFixed(2)) : 0,
     picks: merged,
@@ -1274,13 +1907,29 @@ async function generateAccumulator(forceRefresh = false) {
   state.loading = true;
   setStatus('statusLoading', true);
   renderAccumulator();
+  renderExclusionsBar();
 
   try {
     const lockedIds = [...state.lockedPicks.keys()];
     const combinedExcludes = [...new Set([...state.excludedIds, ...lockedIds])];
     const excludeParam = combinedExcludes.join(',');
+    const excludeTeamsParam = [...state.excludedTeams.keys()].join(',');
     const leagueParam = getLeagueQueryParam();
-    const extraParams = `&marketFocus=${encodeURIComponent(state.marketFocus)}&minQuality=${encodeURIComponent(state.minQuality)}&staggered=${state.staggered ? '1' : '0'}`;
+    const withOdds = state.oddsMode !== 'off';
+    const oddsRegion = state.oddsMode === 'global' ? 'global' : 'pt';
+    const extraParams =
+      `&targetMode=${encodeURIComponent(state.targetMode)}` +
+      `&targetOdd=${encodeURIComponent(state.targetOdd)}` +
+      `&marketFocus=${encodeURIComponent(state.marketFocus)}` +
+      `&minQuality=${encodeURIComponent(state.minQuality)}` +
+      `&staggered=${state.staggered ? '1' : '0'}` +
+      `&maxPerLeague=${state.maxPerLeague ? '1' : '0'}` +
+      `&excludeCupsIntl=${state.excludeCupsIntl ? '1' : '0'}` +
+      `&excludeTeams=${encodeURIComponent(excludeTeamsParam)}` +
+      `&withOdds=${withOdds ? '1' : '0'}` +
+      `&oddsRegion=${encodeURIComponent(oddsRegion)}` +
+      `${oddsRegion === 'pt' ? `&bookmakers=${encodeURIComponent(getBookmakersParam())}` : ''}`;
+
     const url = `/api/accumulator?league=${encodeURIComponent(leagueParam)}&days=${encodeURIComponent(state.days)}&count=${state.count}&risk=${encodeURIComponent(state.risk)}&seed=${state.seedOffset}&exclude=${encodeURIComponent(excludeParam)}${extraParams}${forceRefresh ? '&refresh=1' : ''}`;
     const data = await fetchJson(url);
 
@@ -1341,16 +1990,84 @@ async function generateAccumulator(forceRefresh = false) {
 }
 
 /* Main Navigation & Views */
+function renderSettingsView() {
+  const container = document.getElementById('settings-container');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="mp-breadcrumb-bar">
+      <div class="mp-breadcrumb-left">
+        <button type="button" class="mp-back-btn" id="settings-back-btn">${escapeHtml(t('settingsBackBtn'))}</button>
+      </div>
+    </div>
+
+    <section class="card settings-card">
+      <div class="section-header-row" style="margin-bottom:18px;">
+        <div>
+          <h1>${escapeHtml(t('settingsTitle'))}</h1>
+          <p class="muted">${escapeHtml(t('settingsSub'))}</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-box">
+          <span class="control-label">${escapeHtml(t('settingsLangLabel'))}</span>
+          <div class="segmented" id="lang-toggle" role="group" aria-label="Language" style="margin-top:6px;">
+            <button type="button" data-lang="pt" class="${state.lang === 'pt' ? 'active' : ''}">Português</button>
+            <button type="button" data-lang="en" class="${state.lang === 'en' ? 'active' : ''}">English</button>
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <span class="control-label">${escapeHtml(t('settingsCasinosLabel'))}</span>
+          <p class="muted" style="font-size:12px;margin:4px 0 10px;">${escapeHtml(t('settingsCasinosHint'))}</p>
+          <div class="casinos-checkbox-list">
+            ${AVAILABLE_CASINOS.map((c) => {
+              const checked = state.enabledBookmakers.has(c.id);
+              return `
+                <label class="casino-check-row ${checked ? 'is-checked' : ''}">
+                  <input type="checkbox" data-settings-bookie="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} />
+                  <strong>${escapeHtml(c.name)}</strong>
+                </label>
+              `;
+            }).join('')}
+          </div>
+          ${state.settingsNotice ? `<div class="text-amber" style="font-size:12px;margin-top:8px;">${escapeHtml(state.settingsNotice)}</div>` : ''}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openSettingsView(pushHash = true) {
+  if (state.activeView !== 'settings') {
+    state.returnFromSettings = state.activeView || 'home';
+  }
+  state.matchPage = null;
+  state.teamPage = null;
+  state.activeView = 'settings';
+  if (pushHash && window.location.hash !== '#settings') {
+    window.history.pushState(null, '', '#settings');
+  }
+  syncMainViews();
+  renderSettingsView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function syncMainViews() {
   const inMatch = Boolean(state.matchPage);
   const inTeam = !inMatch && Boolean(state.teamPage);
+  const inFeatured = !inMatch && !inTeam && state.activeView === 'featured';
   const inCompetitions = !inMatch && !inTeam && state.activeView === 'competitions';
   const inAccuracy = !inMatch && !inTeam && state.activeView === 'accuracy';
-  const inHome = !inMatch && !inTeam && !inCompetitions && !inAccuracy;
+  const inSettings = !inMatch && !inTeam && state.activeView === 'settings';
+  const inHome = !inMatch && !inTeam && !inFeatured && !inCompetitions && !inAccuracy && !inSettings;
 
   document.getElementById('home-view').classList.toggle('hidden', !inHome);
+  document.getElementById('featured-view').classList.toggle('hidden', !inFeatured);
   document.getElementById('competitions-view').classList.toggle('hidden', !inCompetitions);
   document.getElementById('accuracy-view').classList.toggle('hidden', !inAccuracy);
+  document.getElementById('settings-view').classList.toggle('hidden', !inSettings);
   document.getElementById('team-page-view').classList.toggle('hidden', !inTeam);
   document.getElementById('match-page-view').classList.toggle('hidden', !inMatch);
 
@@ -1358,6 +2075,10 @@ function syncMainViews() {
     const isActive = !inMatch && !inTeam && btn.dataset.nav === state.activeView;
     btn.classList.toggle('active', isActive);
   });
+  const settingsBtn = document.getElementById('settings-toggle-btn');
+  if (settingsBtn) {
+    settingsBtn.classList.toggle('btn-primary', inSettings);
+  }
 }
 
 /* Competitions Explorer */
@@ -1904,6 +2625,35 @@ function renderAccuracyView() {
   if (!acc.data) return;
   const { summary, leagues } = acc.data;
   const riskOrder = ['low', 'medium', 'high', 'very_high'];
+  const calBins = summary.calibration || [];
+
+  const renderCalibrationSvg = () => {
+    const w = 360;
+    const h = 160;
+    const pad = 26;
+    const xPos = (pct) => pad + ((Math.max(0, Math.min(100, pct)) / 100) * (w - pad * 2));
+    const yPos = (pct) => h - pad - ((Math.max(0, Math.min(100, pct)) / 100) * (h - pad * 2));
+    const pts = calBins
+      .filter((b) => b.count > 0)
+      .map((b) => `${xPos(b.expectedPct).toFixed(1)},${yPos(b.actualPct).toFixed(1)}`);
+    return `
+      <svg class="cal-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Calibration curve">
+        <line x1="${xPos(0)}" y1="${yPos(0)}" x2="${xPos(100)}" y2="${yPos(100)}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" stroke-width="1.5" />
+        ${pts.length >= 2 ? `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${pts.join(' ')}" />` : ''}
+        ${calBins
+          .filter((b) => b.count > 0)
+          .map((b) => {
+            const cx = xPos(b.expectedPct);
+            const cy = yPos(b.actualPct);
+            return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#38bdf8" stroke="#0b1120" stroke-width="1.5" />
+                    <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="#cbd5e1" font-size="9">${b.actualPct}%</text>`;
+          })
+          .join('')}
+        <text x="${pad}" y="${h - 6}" fill="#64748b" font-size="9">0%</text>
+        <text x="${w - pad}" y="${h - 6}" text-anchor="end" fill="#64748b" font-size="9">100%</text>
+      </svg>
+    `;
+  };
 
   container.innerHTML = `
     <section class="card">
@@ -1912,7 +2662,11 @@ function renderAccuracyView() {
           <h1>${escapeHtml(t('accTitle'))}</h1>
           <p class="muted">${escapeHtml(t('accSub'))}</p>
         </div>
-        <span class="comp-active-pill">${escapeHtml(t('accEvaluated', { count: summary.evaluatedMatches }))}</span>
+        <div class="acc-header-pills">
+          ${Number.isFinite(summary.brierScore) ? `<span class="comp-active-pill mono">${escapeHtml(t('accBrierLabel'))}: ${summary.brierScore}</span>` : ''}
+          ${Number.isFinite(summary.logLoss) ? `<span class="comp-active-pill mono">${escapeHtml(t('accLogLossLabel'))}: ${summary.logLoss}</span>` : ''}
+          <span class="comp-active-pill">${escapeHtml(t('accEvaluated', { count: summary.evaluatedMatches }))}</span>
+        </div>
       </div>
 
       <div class="backtest-risk-grid" style="margin-top:16px;">
@@ -1936,30 +2690,38 @@ function renderAccuracyView() {
     </section>
 
     <section class="card">
-      <h2 style="margin:0 0 12px;font-size:16px;">${escapeHtml(t('accCalibrationTitle'))}</h2>
-      <div class="calibration-grid">
-        ${(summary.calibration || [])
-          .map(
-            (b) => `
-          <div class="cal-card">
-            <div class="cal-range mono">${escapeHtml(b.label)}</div>
-            <div class="cal-bars">
-              <div class="cal-row">
-                <span>${escapeHtml(t('accPredAvg'))}</span>
-                <strong class="mono text-sky">${b.expectedPct}%</strong>
+      <div class="cal-section-grid">
+        <div>
+          <h2 style="margin:0 0 12px;font-size:16px;">${escapeHtml(t('accCalibrationTitle'))}</h2>
+          <div class="calibration-grid">
+            ${calBins
+              .map(
+                (b) => `
+              <div class="cal-card">
+                <div class="cal-range mono">${escapeHtml(b.label)}</div>
+                <div class="cal-bars">
+                  <div class="cal-row">
+                    <span>${escapeHtml(t('accPredAvg'))}</span>
+                    <strong class="mono text-sky">${b.expectedPct}%</strong>
+                  </div>
+                  <div class="cal-bar-track"><div class="cal-bar-pred" style="width:${Math.min(100, b.expectedPct)}%"></div></div>
+                  <div class="cal-row">
+                    <span>${escapeHtml(t('accActualHit'))}</span>
+                    <strong class="mono text-emerald">${b.actualPct}%</strong>
+                  </div>
+                  <div class="cal-bar-track"><div class="cal-bar-actual" style="width:${Math.min(100, b.actualPct)}%"></div></div>
+                </div>
+                <div class="cal-count mono muted">${b.won}/${b.count}</div>
               </div>
-              <div class="cal-bar-track"><div class="cal-bar-pred" style="width:${Math.min(100, b.expectedPct)}%"></div></div>
-              <div class="cal-row">
-                <span>${escapeHtml(t('accActualHit'))}</span>
-                <strong class="mono text-emerald">${b.actualPct}%</strong>
-              </div>
-              <div class="cal-bar-track"><div class="cal-bar-actual" style="width:${Math.min(100, b.actualPct)}%"></div></div>
-            </div>
-            <div class="cal-count mono muted">${b.won}/${b.count}</div>
+            `,
+              )
+              .join('')}
           </div>
-        `,
-          )
-          .join('')}
+        </div>
+        <div class="cal-curve-box">
+          <h3 style="margin:0 0 8px;font-size:14px;">${escapeHtml(t('accCalCurveTitle'))}</h3>
+          ${renderCalibrationSvg()}
+        </div>
       </div>
     </section>
 
@@ -2087,7 +2849,10 @@ function renderTeamPage() {
               ${team.rank ? `<span class="comp-active-pill">${escapeHtml(t('teamRankLabel', { rank: team.rank }))}</span>` : ''}
               ${displayLeague ? `<span class="comp-country-tag">${leagueMeta.flag} ${escapeHtml(displayLeague)}</span>` : ''}
             </div>
-            <h1 class="comp-hero-title">${escapeHtml(team.name)}</h1>
+            <h1 class="comp-hero-title">
+              ${escapeHtml(team.name)}
+              <button type="button" class="fav-star-btn ${isTeamFavorite(team.id) ? 'is-fav' : ''}" data-fav-team="${escapeHtml(team.id)}" style="font-size:20px;margin-left:6px;">★</button>
+            </h1>
             <div style="margin-top:6px;">${renderFormDots(team.form)}</div>
           </div>
         </div>
@@ -2455,13 +3220,17 @@ function renderMatchStandingsSection(fx, data) {
   return `<div style="display:flex;flex-direction:column;gap:14px;">${blocks.join('')}</div>`;
 }
 
-function renderMatchModelSection(fx) {
-  const pred = fx.prediction;
-  const hSum = pred.homeSummary;
-  const aSum = pred.awaySummary;
-  const p = pred.probs;
+function renderMatchOddsSection(fx, oddsState) {
+  if (!oddsState || oddsState.loading) {
+    return `<div class="mp-card"><div class="loading-box" style="padding:18px;">${escapeHtml(t('mpOddsLoading'))}</div></div>`;
+  }
+  const odds = oddsState.data;
+  if (!odds || !odds.available) {
+    return `<div class="mp-card"><div class="mp-card-header"><h3>${escapeHtml(t('mpLiveOddsTitle'))}</h3></div><div class="empty-hint" style="padding:14px;">${escapeHtml(t('mpOddsUnavailable'))}</div></div>`;
+  }
 
-  const marketRows = [
+  const p = fx.prediction?.probs || {};
+  const keysToCompare = [
     ['1x2:1', p['1']],
     ['1x2:X', p.X],
     ['1x2:2', p['2']],
@@ -2472,13 +3241,126 @@ function renderMatchModelSection(fx) {
     ['ou:over15', p.over15],
     ['ou:over25', p.over25],
     ['ou:under25', p.under25],
-    ['ou:under35', p.under35],
     ['btts:yes', p.bttsYes],
     ['btts:no', p.bttsNo],
-  ];
+  ].filter(([k]) => odds.byKey?.[k]);
+
+  if (keysToCompare.length === 0) return '';
+
+  return `
+    <div class="mp-card">
+      <div class="mp-card-header">
+        <h3>${escapeHtml(t('mpLiveOddsTitle'))}</h3>
+        <span class="comp-active-pill">${escapeHtml(odds.region === 'global' ? 'Global' : 'Betano / Betclic PT')} · ${odds.bookmakerCount}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mercado</th>
+              <th class="num">${escapeHtml(t('mpBestBookie'))}</th>
+              <th class="num">${escapeHtml(t('mpOpeningMove'))}</th>
+              <th class="num"></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${keysToCompare
+              .map(([key, modelProb]) => {
+                const q = odds.byKey[key];
+                const move = q.movePct || 0;
+                const inSlip = isPickInSlip(fx.eventId, key);
+                return `
+                  <tr>
+                    <td><strong>${escapeHtml(translateSelection(key, fx, key))}</strong></td>
+                    <td class="num">
+                      <strong class="mono text-sky">@${q.bestOdds.toFixed(2)}</strong>
+                      <span class="muted" style="font-size:11px;margin-left:4px;">${escapeHtml(q.bestBookmaker)}</span>
+                    </td>
+                    <td class="num mono ${move <= -5 ? 'text-emerald' : move >= 5 ? 'text-rose' : 'muted'}">
+                      ${q.avgOpening ? `@${q.avgOpening.toFixed(2)}` : '—'} ${move !== 0 ? `(${move > 0 ? '+' : ''}${move}%)` : ''}
+                    </td>
+                    <td class="num">
+                      <button
+                        type="button"
+                        class="btn btn-sm ${inSlip ? 'btn-primary' : ''}"
+                        data-add-market-slip="${escapeHtml(key)}"
+                        data-market-prob="${modelProb}"
+                        data-market-odd="${q.bestOdds}"
+                      >${inSlip ? '✓' : '+'}</button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderMatchModelSection(fx, oddsState = null) {
+  const pred = fx.prediction;
+  const hSum = pred.homeSummary;
+  const aSum = pred.awaySummary;
+  const p = pred.probs;
+  const oddsByKey = oddsState?.data?.byKey || fx.odds?.byKey || {};
+  const mpGroup = state.matchPage?.marketGroup || 'core';
+
+  const marketGroups = {
+    core: [
+      ['1x2:1', p['1']],
+      ['1x2:X', p.X],
+      ['1x2:2', p['2']],
+      ['dc:1X', p['1X']],
+      ['dc:X2', p.X2],
+      ['dnb:1', p.dnb1],
+      ['dnb:2', p.dnb2],
+      ['ou:over15', p.over15],
+      ['ou:over25', p.over25],
+      ['ou:under25', p.under25],
+      ['ou:over35', p.over35],
+      ['ou:under35', p.under35],
+      ['btts:yes', p.bttsYes],
+      ['btts:no', p.bttsNo],
+    ],
+    combos: [
+      ['combo:1_over15', p.combo1Over15],
+      ['combo:2_over15', p.combo2Over15],
+      ['combo:1_btts', p.combo1Btts],
+      ['combo:2_btts', p.combo2Btts],
+      ['combo:1X_over15', p.combo1XOver15],
+      ['combo:X2_over15', p.comboX2Over15],
+      ['combo:1X_under35', p.combo1XUnder35],
+      ['combo:X2_under35', p.comboX2Under35],
+    ],
+    ah_team: [
+      ['ah:home_-0.5', p.ahHomeMinus05],
+      ['ah:away_+0.5', p.ahAwayPlus05],
+      ['ah:home_-1.0', p.ahHomeMinus10],
+      ['ah:away_+1.0', p.ahAwayPlus10],
+      ['ah:home_-1.5', p.ahHomeMinus15],
+      ['ah:away_+1.5', p.ahAwayPlus15],
+      ['team:home_over05', p.homeOver05],
+      ['team:home_over15', p.homeOver15],
+      ['team:away_over05', p.awayOver05],
+      ['team:away_over15', p.awayOver15],
+    ],
+    ht: [
+      ['ht:1', p.ht1],
+      ['ht:X', p.htX],
+      ['ht:2', p.ht2],
+      ['ht:over05', p.htOver05],
+      ['ht:over15', p.htOver15],
+      ['ht:under15', p.htUnder15],
+    ],
+  };
+  const marketRows = (marketGroups[mpGroup] || marketGroups.core).filter(([, val]) => Number.isFinite(val));
 
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
+      ${renderMatchOddsSection(fx, oddsState)}
+
       <div class="modal-grid">
         <div class="modal-box">
           <h4>${escapeHtml(t('poissonTitle'))}</h4>
@@ -2506,6 +3388,14 @@ function renderMatchModelSection(fx) {
             <span>X: ${(p.X * 100).toFixed(1)}%</span>
             <span>2: ${(p['2'] * 100).toFixed(1)}%</span>
           </div>
+          ${
+            Number.isFinite(pred.htXgHome)
+              ? `<div class="ht-mini-strip">
+                  <span>${escapeHtml(t('mpHtTitle'))}: <strong class="mono">${pred.htXgHome} – ${pred.htXgAway} xG</strong></span>
+                  <span class="mono">1H +0.5: <strong>${Math.round((p.htOver05 || 0) * 100)}%</strong></span>
+                </div>`
+              : ''
+          }
           <div style="margin-top:12px;font-size:11px;color:var(--text-dim);">${escapeHtml(t('mostLikelyScores'))}</div>
           <div class="score-chips">
             ${pred.topScores.map((s) => `<span class="score-chip"><strong>${s.score}</strong> · ${s.prob}%</span>`).join('')}
@@ -2554,12 +3444,20 @@ function renderMatchModelSection(fx) {
       </div>
 
       <div class="mp-card">
-        <div class="mp-card-header"><h3>${escapeHtml(t('probBreakdownTitle'))}</h3></div>
+        <div class="mp-card-header" style="flex-wrap:wrap;gap:10px;">
+          <h3>${escapeHtml(t('probBreakdownTitle'))}</h3>
+          <div class="segmented segmented-xs">
+            <button type="button" class="${mpGroup === 'core' ? 'active' : ''}" data-mp-mgroup="core">${escapeHtml(t('mpGroupCore'))}</button>
+            <button type="button" class="${mpGroup === 'combos' ? 'active' : ''}" data-mp-mgroup="combos">${escapeHtml(t('mpGroupCombos'))}</button>
+            <button type="button" class="${mpGroup === 'ah_team' ? 'active' : ''}" data-mp-mgroup="ah_team">${escapeHtml(t('mpGroupAhTeam'))}</button>
+            <button type="button" class="${mpGroup === 'ht' ? 'active' : ''}" data-mp-mgroup="ht">${escapeHtml(t('mpGroupHt'))}</button>
+          </div>
+        </div>
         <div class="market-breakdown-grid">
           ${marketRows
             .map(([key, prob]) => {
               const pct = (prob * 100).toFixed(1);
-              const fair = formatFairOdd(prob);
+              const liveQ = oddsByKey[key];
               const inSlip = isPickInSlip(fx.eventId, key);
               return `
                 <div class="market-prob-card">
@@ -2567,7 +3465,7 @@ function renderMatchModelSection(fx) {
                     <span>${escapeHtml(translateSelection(key, fx, key))}</span>
                     <div class="market-prob-nums">
                       <strong class="mono text-emerald">${pct}%</strong>
-                      <span class="mono text-amber">@${fair}</span>
+                      ${liveQ ? `<span class="mono text-sky" style="font-size:11px;">(${escapeHtml(liveQ.bestBookmaker)} @${liveQ.bestOdds.toFixed(2)})</span>` : ''}
                     </div>
                   </div>
                   <button
@@ -2575,6 +3473,7 @@ function renderMatchModelSection(fx) {
                     class="btn btn-sm ${inSlip ? 'btn-primary' : ''}"
                     data-add-market-slip="${escapeHtml(key)}"
                     data-market-prob="${prob}"
+                    ${liveQ ? `data-market-odd="${liveQ.bestOdds}"` : ''}
                   >
                     ${escapeHtml(inSlip ? '✓' : '+')}
                   </button>
@@ -2655,14 +3554,16 @@ function renderMatchPage() {
   } else if (mp.tab === 'standings') {
     tabBody = renderMatchStandingsSection(fx, data);
   } else if (mp.tab === 'model') {
-    tabBody = renderMatchModelSection(fx);
+    tabBody = renderMatchModelSection(fx, mp.oddsState);
   } else {
     tabBody = `
       ${renderMatchH2HSection(fx, data.h2h)}
       ${renderMatchStandingsSection(fx, data)}
-      ${renderMatchModelSection(fx)}
+      ${renderMatchModelSection(fx, mp.oddsState)}
     `;
   }
+
+  const tags = pred.contextTags || [];
 
   container.innerHTML = `
     <div class="mp-breadcrumb-bar">
@@ -2683,8 +3584,13 @@ function renderMatchPage() {
           <div class="mp-team-logo-wrap">
             ${fx.home.logo ? `<img src="${fx.home.logo}" alt="${escapeHtml(fx.home.name)}" />` : '<span>⚽</span>'}
           </div>
-          <div class="mp-team-name">${escapeHtml(fx.home.name)}</div>
-          ${homeRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: homeRank }))}</span>` : ''}
+          <div class="mp-team-name">
+            ${escapeHtml(fx.home.name)}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${homeRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: homeRank }))}</span>` : ''}
+            ${pred.restDays?.home ? `<span class="mp-team-rank ${pred.restDays.homeCongested ? 'is-warn' : ''}">${escapeHtml(t('restDaysTag', { days: pred.restDays.home }))}</span>` : ''}
+          </div>
         </button>
 
         <div class="mp-center-box">
@@ -2696,14 +3602,24 @@ function renderMatchPage() {
             <div class="prob-seg-x" style="width:${(pred.probs.X * 100).toFixed(1)}%"></div>
             <div class="prob-seg-2" style="width:${(pred.probs['2'] * 100).toFixed(1)}%"></div>
           </div>
+          ${
+            tags.length > 0
+              ? `<div class="cf-tags" style="justify-content:center;margin-top:4px;">${tags.map((tg) => `<span class="cf-tag ${tg.type === 'congestion' ? 'is-warn' : ''}">${escapeHtml(formatContextTag(tg))}</span>`).join('')}</div>`
+              : ''
+          }
         </div>
 
         <button type="button" class="mp-team-box mp-team-btn" data-open-team="${escapeHtml(fx.away.id)}" data-team-league="${escapeHtml(fx.leagueId)}">
           <div class="mp-team-logo-wrap">
             ${fx.away.logo ? `<img src="${fx.away.logo}" alt="${escapeHtml(fx.away.name)}" />` : '<span>⚽</span>'}
           </div>
-          <div class="mp-team-name">${escapeHtml(fx.away.name)}</div>
-          ${awayRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: awayRank }))}</span>` : ''}
+          <div class="mp-team-name">
+            ${escapeHtml(fx.away.name)}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${awayRank ? `<span class="mp-team-rank">${escapeHtml(t('mpRankBadge', { rank: awayRank }))}</span>` : ''}
+            ${pred.restDays?.away ? `<span class="mp-team-rank ${pred.restDays.awayCongested ? 'is-warn' : ''}">${escapeHtml(t('restDaysTag', { days: pred.restDays.away }))}</span>` : ''}
+          </div>
         </button>
       </div>
 
@@ -2743,6 +3659,8 @@ async function openMatchPage(eventId, leagueId, pushHash = true) {
     error: null,
     tab: 'overview',
     h2hMode: 'overall',
+    marketGroup: 'core',
+    oddsState: { loading: true, data: null },
   };
 
   if (pushHash) {
@@ -2763,10 +3681,31 @@ async function openMatchPage(eventId, leagueId, pushHash = true) {
     if (!state.matchPage || state.matchPage.eventId !== eventId) return;
     state.matchPage.data = data;
     renderMatchPage();
+
+    // Load live bookmaker odds asynchronously in background so match page never blocks
+    const fx = data.fixture || state.fixtures.find((f) => f.eventId === eventId);
+    const hPid = fx?.home?.participantId || '';
+    const aPid = fx?.away?.participantId || '';
+    const region = state.oddsMode === 'global' ? 'global' : 'pt';
+    const bmParam = region === 'pt' ? `&bookmakers=${encodeURIComponent(getBookmakersParam())}` : '';
+    fetchJson(
+      `/api/odds/${encodeURIComponent(eventId)}?homePid=${encodeURIComponent(hPid)}&awayPid=${encodeURIComponent(aPid)}&region=${encodeURIComponent(region)}${bmParam}`,
+    )
+      .then((res) => {
+        if (!state.matchPage || state.matchPage.eventId !== eventId) return;
+        state.matchPage.oddsState = { loading: false, data: res.odds || null };
+        renderMatchPage();
+      })
+      .catch(() => {
+        if (!state.matchPage || state.matchPage.eventId !== eventId) return;
+        state.matchPage.oddsState = { loading: false, data: null };
+        renderMatchPage();
+      });
   } catch (err) {
     if (!state.matchPage || state.matchPage.eventId !== eventId) return;
     state.matchPage.error = err.message;
     state.matchPage.data = {};
+    state.matchPage.oddsState = { loading: false, data: null };
     renderMatchPage();
   }
 }
@@ -2799,11 +3738,154 @@ function closeMatchPage(updateHash = true) {
   syncMainViews();
 }
 
+function extractQuotesMap(quotes) {
+  const map = {};
+  for (const q of quotes || []) {
+    if (!q || !Number.isFinite(Number(q.odds)) || Number(q.odds) <= 1) continue;
+    const id = String(q.bookmakerId || q.bookmakerName);
+    map[id] = {
+      id,
+      name: q.bookmakerName || `Bookie #${id}`,
+      odds: Number(Number(q.odds).toFixed(2)),
+    };
+  }
+  return map;
+}
+
+function computeSlipBookmakerOptions() {
+  const legs = state.slip || [];
+  if (legs.length === 0) return { list: [], bestCompleteId: '' };
+
+  const bookies = new Map();
+  const filterPtBookies = state.oddsMode !== 'global';
+  for (const leg of legs) {
+    const qMap = leg.quotesByBookie || {};
+    for (const [id, info] of Object.entries(qMap)) {
+      if (filterPtBookies && !state.enabledBookmakers.has(id)) continue;
+      if (!bookies.has(id)) {
+        bookies.set(id, {
+          id,
+          name: info.name,
+          matchedCount: 0,
+          combinedOdd: 1,
+        });
+      }
+    }
+  }
+
+  for (const bm of bookies.values()) {
+    for (const leg of legs) {
+      const quote = leg.quotesByBookie?.[bm.id];
+      if (quote && Number(quote.odds) > 1) {
+        bm.matchedCount += 1;
+        bm.combinedOdd *= Number(quote.odds);
+      }
+    }
+    bm.isComplete = bm.matchedCount === legs.length;
+    bm.combinedOdd = bm.matchedCount > 0 ? Number(bm.combinedOdd.toFixed(2)) : 0;
+  }
+
+  const list = [...bookies.values()].sort((a, b) => {
+    const aPt = a.id === '545' ? 0 : a.id === '447' ? 1 : 2;
+    const bPt = b.id === '545' ? 0 : b.id === '447' ? 1 : 2;
+    if (a.isComplete !== b.isComplete) return a.isComplete ? -1 : 1;
+    if (aPt !== bPt) return aPt - bPt;
+    return b.combinedOdd - a.combinedOdd;
+  });
+
+  const complete = list.filter((b) => b.isComplete);
+  let bestCompleteId = '';
+  if (complete.length > 0) {
+    bestCompleteId = complete.slice().sort((a, b) => b.combinedOdd - a.combinedOdd)[0].id;
+  } else if (list.length > 0) {
+    bestCompleteId = list.slice().sort((a, b) => b.matchedCount - a.matchedCount || b.combinedOdd - a.combinedOdd)[0].id;
+  }
+
+  return { list, bestCompleteId };
+}
+
+function applySlipBookmakerSelection(bookieId, { shouldPersist = true } = {}) {
+  state.slipBookmaker = bookieId || '';
+  if (bookieId && bookieId !== 'manual') {
+    for (const leg of state.slip) {
+      const q = leg.quotesByBookie?.[bookieId];
+      leg.bookieOdd = q && Number(q.odds) > 1 ? Number(q.odds).toFixed(2) : '';
+    }
+    if (shouldPersist) persistSlip();
+  }
+}
+
+function syncActiveSlipBookmaker() {
+  if (state.slip.length === 0) {
+    state.slipBookmaker = '';
+    return { list: [], bestCompleteId: '' };
+  }
+  const opts = computeSlipBookmakerOptions();
+  if (opts.list.length > 0 && state.slipBookmaker !== 'manual') {
+    const exists = opts.list.some((b) => b.id === state.slipBookmaker);
+    const chosen = exists ? state.slipBookmaker : opts.bestCompleteId;
+    if (chosen) {
+      applySlipBookmakerSelection(chosen);
+    }
+  }
+  return opts;
+}
+
+async function hydrateSlipBookieQuotes() {
+  if (state.slip.length === 0 || state.slipOddsLoading) return;
+  const missing = state.slip.filter(
+    (l) => !l.quotesByBookie || Object.keys(l.quotesByBookie).length === 0,
+  );
+  if (missing.length === 0) return;
+
+  state.slipOddsLoading = true;
+  if (state.slipDrawerOpen && state.slipTab === 'active') renderSlipDrawer();
+
+  try {
+    const tokens = missing.map((leg) => {
+      const fx =
+        state.fixtures.find((f) => f.eventId === leg.eventId) ||
+        state.competitionPage?.data?.fixtures?.find((f) => f.eventId === leg.eventId) ||
+        (state.matchPage?.eventId === leg.eventId ? state.matchPage.data?.fixture : null);
+      const hPid = leg.homeParticipantId || fx?.home?.participantId || '';
+      const aPid = leg.awayParticipantId || fx?.away?.participantId || '';
+      return `${encodeURIComponent(leg.eventId)}:${encodeURIComponent(hPid)}:${encodeURIComponent(aPid)}`;
+    });
+
+    const region = state.oddsMode === 'global' ? 'global' : 'pt';
+    const bmParam = region === 'pt' ? `&bookmakers=${encodeURIComponent(getBookmakersParam())}` : '';
+    const data = await fetchJson(`/api/odds/batch?events=${tokens.join(',')}&region=${encodeURIComponent(region)}${bmParam}`);
+    const oddsByEvent = data.odds || {};
+    let updated = false;
+    for (const leg of state.slip) {
+      const od = oddsByEvent[leg.eventId];
+      const qList = od?.byKey?.[leg.key]?.quotes;
+      if (qList && qList.length > 0) {
+        leg.quotesByBookie = extractQuotesMap(qList);
+        updated = true;
+      }
+    }
+    if (updated) {
+      syncActiveSlipBookmaker();
+      persistSlip();
+    }
+  } catch {
+    // Keep manual input if odds unavailable
+  } finally {
+    state.slipOddsLoading = false;
+    if (state.slipDrawerOpen) renderSlipDrawer();
+  }
+}
+
 /* Custom Bet Slip & Saved Slips */
 function openSlipDrawer(tab = 'active') {
   state.slipTab = tab;
   state.slipDrawerOpen = true;
+  syncActiveSlipBookmaker();
   renderSlipDrawer();
+  if (tab === 'active') {
+    hydrateSlipBookieQuotes();
+  }
 }
 
 function closeSlipDrawer() {
@@ -2820,6 +3902,7 @@ function togglePickInSlip(leg) {
   } else {
     // Replace any other market on the same match to prevent conflicting parlay legs
     state.slip = state.slip.filter((s) => s.eventId !== leg.eventId);
+    const quotesMap = leg.quotesByBookie || extractQuotesMap(leg.quotes || leg.odds?.quotes);
     state.slip.push({
       eventId: leg.eventId,
       leagueId: leg.leagueId,
@@ -2829,24 +3912,41 @@ function togglePickInSlip(leg) {
       probPct: Number((leg.prob * 100).toFixed(1)),
       home: { name: leg.home.name, shortName: leg.home.shortName, logo: leg.home.logo || null },
       away: { name: leg.away.name, shortName: leg.away.shortName, logo: leg.away.logo || null },
+      homeParticipantId: leg.home?.participantId || leg.homeParticipantId || '',
+      awayParticipantId: leg.away?.participantId || leg.awayParticipantId || '',
       kickoffTs: leg.kickoffTs,
-      bookieOdd: '',
+      quotesByBookie: quotesMap,
+      bookieOdd: leg.bookieOdd ? String(Number(leg.bookieOdd).toFixed(2)) : '',
     });
   }
+  syncActiveSlipBookmaker();
   persistSlip();
-  if (state.slipDrawerOpen) renderSlipDrawer();
+  if (state.slipDrawerOpen) {
+    renderSlipDrawer();
+    hydrateSlipBookieQuotes();
+  }
   renderAccumulator();
   if (state.matchPage) renderMatchPage();
 }
 
-function saveLegsToSavedSlips(legs, defaultLabel = null) {
+function saveLegsToSavedSlips(legs, defaultLabel = null, { stake = null, bookieOdd = null } = {}) {
   if (!legs || legs.length === 0) return;
   const combinedProb = legs.reduce((a, b) => a * b.prob, 1);
+  const legOddsComplete = legs.every((l) => Number(l.bookieOdd) > 1);
+  const resolvedOdd =
+    legOddsComplete
+      ? Number(legs.reduce((acc, l) => acc * Number(l.bookieOdd), 1).toFixed(2))
+      : Number(bookieOdd) > 1
+        ? Number(Number(bookieOdd).toFixed(2))
+        : null;
+
   const entry = {
     id: `slip_${Date.now()}`,
     name: defaultLabel || t('slipDefaultName', { count: legs.length }),
     createdAt: Date.now(),
     combinedProbPct: Number((combinedProb * 100).toFixed(2)),
+    stake: Number(stake) > 0 ? Number(stake) : Number(state.slipStake) || 10,
+    bookieOdd: resolvedOdd,
     legs: legs.map((l) => ({
       eventId: l.eventId,
       leagueId: l.leagueId,
@@ -2854,6 +3954,7 @@ function saveLegsToSavedSlips(legs, defaultLabel = null) {
       label: l.label || l.key,
       prob: l.prob,
       probPct: Number((l.prob * 100).toFixed(1)),
+      bookieOdd: Number(l.bookieOdd) > 1 ? Number(l.bookieOdd) : null,
       home: { name: l.home.name, shortName: l.home.shortName },
       away: { name: l.away.name, shortName: l.away.shortName },
       kickoffTs: l.kickoffTs,
@@ -2913,26 +4014,42 @@ async function checkSavedSlipsResults() {
 
 function renderSlipEvHtml() {
   if (state.slip.length === 0) return '';
-  const combinedProb = state.slip.reduce((a, b) => a * b.prob, 1);
+  if (state.slipMode === 'system' && state.slip.length >= 2) {
+    const safeK = Math.max(1, Math.min(state.slip.length, state.slipSystemK || 2));
+    const sys = computeClientSystem(state.slip, safeK, state.slipStake);
+    if (!sys) return '';
+    return `
+      <div class="slip-ev-results">
+        <div class="slip-summary-row">
+          <span>${escapeHtml(t('slipSystemCombos'))} (${sys.k}/${sys.n})</span>
+          <strong class="mono text-sky">${sys.comboCount}</strong>
+        </div>
+        <div class="slip-summary-row">
+          <span>${escapeHtml(t('slipSystemStakeEach'))}</span>
+          <strong class="mono">€${sys.stakePerCombo}</strong>
+        </div>
+        <div class="slip-summary-row">
+          <span>${escapeHtml(t('slipSystemAtLeastK', { k: sys.k }))}</span>
+          <strong class="mono text-emerald">${sys.atLeastKProbPct}%</strong>
+        </div>
+        <div class="slip-summary-row">
+          <span>${escapeHtml(t('slipSystemMinMax'))}</span>
+          <strong class="mono text-amber">€${sys.minWinReturn} – €${sys.maxReturn}</strong>
+        </div>
+      </div>
+    `;
+  }
   const legOddsComplete = state.slip.every((l) => Number(l.bookieOdd) > 1);
   const effectiveOdd = legOddsComplete
     ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
     : Number(state.slipBookieOdd);
-  const evMetrics = computeEvMetrics(combinedProb, effectiveOdd, state.slipStake);
-  if (!evMetrics) return '';
+  if (!Number.isFinite(effectiveOdd) || effectiveOdd <= 1) return '';
+  const potentialReturn = (Math.max(0, Number(state.slipStake) || 0) * effectiveOdd).toFixed(2);
   return `
     <div class="slip-ev-results">
       <div class="slip-summary-row">
-        <span>${escapeHtml(t('slipEvLabel'))}</span>
-        <strong class="mono ${evMetrics.isPositive ? 'text-emerald' : 'text-rose'}">${evMetrics.evPct > 0 ? '+' : ''}${evMetrics.evPct}%</strong>
-      </div>
-      <div class="slip-summary-row">
-        <span>${escapeHtml(t('slipKellyLabel'))}</span>
-        <strong class="mono text-sky">${evMetrics.quarterKellyPct}%</strong>
-      </div>
-      <div class="slip-summary-row">
         <span>${escapeHtml(t('slipPotentialReturn'))}</span>
-        <strong class="mono">€${evMetrics.potentialReturn}</strong>
+        <strong class="mono">€${potentialReturn}</strong>
       </div>
     </div>
   `;
@@ -2952,6 +4069,28 @@ function updateSlipEvSection() {
   }
 }
 
+function renderEquitySvg(points) {
+  if (!points || points.length < 2) return '';
+  const w = 360;
+  const h = 110;
+  const pad = 16;
+  const vals = points.map((p) => p.value);
+  const minV = Math.min(...vals);
+  const maxV = Math.max(...vals);
+  const span = Math.max(1, maxV - minV);
+  const xAt = (i) => pad + (i / (points.length - 1)) * (w - pad * 2);
+  const yAt = (v) => h - pad - ((v - minV) / span) * (h - pad * 2);
+  const poly = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(' ');
+  const isUp = vals[vals.length - 1] >= vals[0];
+  const color = isUp ? '#10b981' : '#f43f5e';
+  return `
+    <svg class="equity-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Equity curve">
+      <polyline fill="none" stroke="${color}" stroke-width="2.4" points="${poly}" />
+      ${points.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.value).toFixed(1)}" r="3.2" fill="${color}" />`).join('')}
+    </svg>
+  `;
+}
+
 function renderSlipDrawer() {
   const backdrop = document.getElementById('slip-backdrop');
   const drawer = document.getElementById('slip-drawer');
@@ -2962,10 +4101,10 @@ function renderSlipDrawer() {
   drawer.classList.toggle('hidden', !state.slipDrawerOpen);
   if (!state.slipDrawerOpen) return;
 
-  const activeTab = state.slipTab === 'saved' ? 'saved' : 'active';
+  const activeTab =
+    state.slipTab === 'saved' ? 'saved' : state.slipTab === 'bankroll' ? 'bankroll' : 'active';
   const combinedProb = state.slip.length ? state.slip.reduce((a, b) => a * b.prob, 1) : 0;
   const combinedPct = combinedProb ? (combinedProb * 100).toFixed(2) : '0.00';
-  const fairTotalOdd = formatFairOdd(combinedProb);
 
   // If user entered per-leg odds on all legs, compute product; otherwise use slipBookieOdd
   const legOddsComplete =
@@ -2973,10 +4112,62 @@ function renderSlipDrawer() {
   const effectiveOdd = legOddsComplete
     ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
     : Number(state.slipBookieOdd);
-  const evMetrics = state.slip.length > 0 ? computeEvMetrics(combinedProb, effectiveOdd, state.slipStake) : null;
 
   let bodyHtml = '';
-  if (activeTab === 'saved') {
+  if (activeTab === 'bankroll') {
+    const metrics = computeBankrollMetrics();
+    bodyHtml = `
+      <div class="slip-calc-box" style="margin-top:0;">
+        <div class="slip-inputs-grid" style="margin-top:0;margin-bottom:10px;">
+          <label>
+            <span>${escapeHtml(t('slipBankrollLabel'))}</span>
+            <input id="slip-bankroll-input" type="number" min="1" step="5" class="slip-odd-input mono" value="${escapeHtml(state.bankroll)}" />
+          </label>
+          <div style="display:flex;flex-direction:column;justify-content:flex-end;">
+            <button type="button" id="slip-check-results-btn" class="btn btn-primary" ${state.slipChecking || state.savedSlips.length === 0 ? 'disabled' : ''}>
+              ${escapeHtml(state.slipChecking ? t('slipChecking') : t('slipCheckResults'))}
+            </button>
+          </div>
+        </div>
+        <div class="bankroll-kpis">
+          <div class="bk-kpi">
+            <span>${escapeHtml(t('bankrollSettledSlips'))}</span>
+            <strong class="mono">${metrics.wonCount}/${metrics.settledCount}</strong>
+          </div>
+          <div class="bk-kpi">
+            <span>${escapeHtml(t('bankrollWinRate'))}</span>
+            <strong class="mono text-sky">${metrics.winRatePct}%</strong>
+          </div>
+          <div class="bk-kpi">
+            <span>${escapeHtml(t('bankrollNetProfit'))}</span>
+            <strong class="mono ${metrics.netProfit >= 0 ? 'text-emerald' : 'text-rose'}">${metrics.netProfit >= 0 ? '+' : ''}€${metrics.netProfit}</strong>
+          </div>
+          <div class="bk-kpi">
+            <span>${escapeHtml(t('bankrollRoi'))}</span>
+            <strong class="mono ${metrics.roiPct >= 0 ? 'text-emerald' : 'text-rose'}">${metrics.roiPct >= 0 ? '+' : ''}${metrics.roiPct}%</strong>
+          </div>
+        </div>
+      </div>
+
+      ${
+        metrics.settledCount > 0
+          ? `<div class="saved-slip-card">
+              <strong style="font-size:12px;">${escapeHtml(t('bankrollEquityTitle'))}</strong>
+              ${renderEquitySvg(metrics.equityPoints)}
+            </div>`
+          : `<div class="empty-hint" style="padding:14px;">${escapeHtml(t('bankrollNoSettled'))}</div>`
+      }
+
+      <div class="slip-drawer-actions">
+        <button type="button" id="bankroll-export-json-btn" class="btn">${escapeHtml(t('bankrollExportJson'))}</button>
+        <button type="button" id="bankroll-export-csv-btn" class="btn">${escapeHtml(t('bankrollExportCsv'))}</button>
+        <label class="btn" style="cursor:pointer;">
+          ${escapeHtml(t('bankrollImportJson'))}
+          <input type="file" id="bankroll-import-file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    `;
+  } else if (activeTab === 'saved') {
     bodyHtml = `
       <div class="slip-saved-top">
         <button type="button" id="slip-check-results-btn" class="btn btn-primary" ${state.slipChecking || state.savedSlips.length === 0 ? 'disabled' : ''}>
@@ -2988,19 +4179,19 @@ function renderSlipDrawer() {
           ? `<div class="empty-hint">${escapeHtml(t('slipNoSaved'))}</div>`
           : state.savedSlips
               .map((slip) => {
-                const allWon = slip.legs.every((l) => l.status === 'won' || l.status === 'push');
-                const anyLost = slip.legs.some((l) => l.status === 'lost');
-                const slipBadge = anyLost
-                  ? `<span class="slip-status lost">${escapeHtml(t('slipStatusLost'))}</span>`
-                  : allWon
-                    ? `<span class="slip-status won">${escapeHtml(t('slipStatusWon'))}</span>`
-                    : `<span class="slip-status pending">${escapeHtml(t('slipStatusPending'))}</span>`;
+                const info = getSlipSettlementInfo(slip);
+                const slipBadge =
+                  info.status === 'lost'
+                    ? `<span class="slip-status lost">${escapeHtml(t('slipStatusLost'))} (-€${info.stake})</span>`
+                    : info.status === 'won'
+                      ? `<span class="slip-status won">${escapeHtml(t('slipStatusWon'))} (+€${info.profit.toFixed(2)})</span>`
+                      : `<span class="slip-status pending">${escapeHtml(t('slipStatusPending'))}</span>`;
                 return `
                   <div class="saved-slip-card">
                     <div class="saved-slip-head">
                       <div>
                         <strong>${escapeHtml(slip.name)}</strong>
-                        <div class="muted" style="font-size:11px;">${escapeHtml(formatFullDateTime(slip.createdAt))} · ${slip.combinedProbPct}%</div>
+                        <div class="muted" style="font-size:11px;">${escapeHtml(formatFullDateTime(slip.createdAt))} · ${slip.combinedProbPct}% · €${info.stake}${info.odd > 1 ? ` @${Number(info.odd).toFixed(2)}` : ''}</div>
                       </div>
                       ${slipBadge}
                     </div>
@@ -3041,14 +4232,74 @@ function renderSlipDrawer() {
       }
     `;
   } else {
+    const safeK = Math.max(1, Math.min(Math.max(2, state.slip.length), state.slipSystemK || 2));
+    const bookieOpts = computeSlipBookmakerOptions();
+    const activeBookie = bookieOpts.list.find((b) => b.id === state.slipBookmaker) || null;
     bodyHtml =
       state.slip.length === 0
         ? `<div class="empty-hint">${escapeHtml(t('slipEmpty'))}</div>`
         : `
+          <div class="slip-bookie-picker">
+            <div class="slip-bookie-picker-head">
+              <span>${escapeHtml(t('slipBookiePickerLabel'))}</span>
+              ${state.slipOddsLoading ? `<span class="muted" style="font-size:11px;">${escapeHtml(t('slipBookieLoading'))}</span>` : ''}
+            </div>
+            ${
+              bookieOpts.list.length > 0
+                ? `<div class="slip-bookie-cards">
+                    ${bookieOpts.list
+                      .map((bm) => {
+                        const isSelected = state.slipBookmaker === bm.id;
+                        const isBest = bm.id === bookieOpts.bestCompleteId && bm.isComplete;
+                        return `
+                          <button
+                            type="button"
+                            class="slip-bookie-card ${isSelected ? 'active' : ''} ${isBest ? 'is-best' : ''}"
+                            data-select-slip-bookie="${escapeHtml(bm.id)}"
+                          >
+                            <div class="slip-bookie-top">
+                              <strong>${escapeHtml(bm.name)}</strong>
+                              ${isBest ? `<span class="slip-best-badge">${escapeHtml(t('slipBookieBestBadge'))}</span>` : ''}
+                            </div>
+                            <div class="slip-bookie-bottom">
+                              <span class="slip-bookie-total mono">${bm.combinedOdd > 0 ? `@${bm.combinedOdd.toFixed(2)}` : '—'}</span>
+                              <span class="muted mono" style="font-size:10px;">${bm.matchedCount}/${state.slip.length}</span>
+                            </div>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+                : ''
+            }
+          </div>
+
+          ${
+            state.slip.length >= 2
+              ? `<div class="slip-mode-row">
+                  <div class="segmented segmented-xs" style="flex:1;">
+                    <button type="button" style="flex:1;" class="${state.slipMode === 'acca' ? 'active' : ''}" data-slip-mode="acca">${escapeHtml(t('slipModeAcca'))}</button>
+                    <button type="button" style="flex:1;" class="${state.slipMode === 'system' ? 'active' : ''}" data-slip-mode="system">${escapeHtml(t('slipModeSystem'))}</button>
+                  </div>
+                  ${
+                    state.slipMode === 'system'
+                      ? `<div class="segmented segmented-xs">
+                          ${[2, 3, Math.max(2, state.slip.length - 1)]
+                            .filter((v, idx, arr) => v >= 2 && v <= state.slip.length && arr.indexOf(v) === idx)
+                            .map((kVal) => `<button type="button" class="${safeK === kVal ? 'active' : ''}" data-slip-k="${kVal}">${kVal}/${state.slip.length}</button>`)
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>`
+              : ''
+          }
+
           <div class="slip-legs-list">
             ${state.slip
-              .map(
-                (leg, idx) => `
+              .map((leg, idx) => {
+                const activeQuote = activeBookie ? leg.quotesByBookie?.[activeBookie.id] : null;
+                return `
               <div class="slip-leg-card">
                 <div class="slip-leg-top">
                   <button type="button" class="slip-leg-match" data-open-match="${leg.eventId}" data-league="${leg.leagueId}">
@@ -3059,7 +4310,11 @@ function renderSlipDrawer() {
                 <div class="slip-leg-bottom">
                   <div>
                     <span class="pick-badge medium">${escapeHtml(translateSelection(leg.key, leg, leg.label))}</span>
-                    <div class="muted mono" style="font-size:11px;margin-top:4px;">${leg.probPct}% · @${formatFairOdd(leg.prob)}</div>
+                    <div class="muted mono" style="font-size:11px;margin-top:4px;">
+                      ${leg.probPct}%
+                      ${activeBookie ? ` · <span class="text-sky">${escapeHtml(activeBookie.name)}</span>` : ''}
+                      ${activeBookie && !activeQuote ? ` <span class="text-rose">(${escapeHtml(t('slipBookieMissingLeg'))})</span>` : ''}
+                    </div>
                   </div>
                   <input
                     type="number"
@@ -3072,8 +4327,8 @@ function renderSlipDrawer() {
                   />
                 </div>
               </div>
-            `,
-              )
+            `;
+              })
               .join('')}
           </div>
 
@@ -3081,10 +4336,6 @@ function renderSlipDrawer() {
             <div class="slip-summary-row">
               <span>${escapeHtml(t('slipCombinedProb'))}</span>
               <strong class="mono text-emerald">${combinedPct}%</strong>
-            </div>
-            <div class="slip-summary-row">
-              <span>${escapeHtml(t('slipFairOdd'))}</span>
-              <strong class="mono text-amber">@${fairTotalOdd}</strong>
             </div>
             <div class="slip-inputs-grid">
               <label>
@@ -3119,6 +4370,7 @@ function renderSlipDrawer() {
             <button type="button" id="slip-save-btn" class="btn btn-primary">${escapeHtml(t('slipSave'))}</button>
             <button type="button" id="slip-share-btn" class="btn">${escapeHtml(t('slipShare'))}</button>
             <button type="button" id="slip-copy-btn" class="btn">${escapeHtml(t('slipCopy'))}</button>
+            <button type="button" id="slip-png-btn" class="btn">${escapeHtml(t('slipExportPng'))}</button>
             <button type="button" id="slip-clear-btn" class="btn">${escapeHtml(t('slipClear'))}</button>
           </div>
         `;
@@ -3135,6 +4387,7 @@ function renderSlipDrawer() {
     <div class="segmented" style="width:100%;margin-bottom:14px;">
       <button type="button" style="flex:1;" class="${activeTab === 'active' ? 'active' : ''}" data-slip-tab="active">${escapeHtml(t('slipTabActive'))} (${state.slip.length})</button>
       <button type="button" style="flex:1;" class="${activeTab === 'saved' ? 'active' : ''}" data-slip-tab="saved">${escapeHtml(t('slipTabSaved'))} (${state.savedSlips.length})</button>
+      <button type="button" style="flex:1;" class="${activeTab === 'bankroll' ? 'active' : ''}" data-slip-tab="bankroll">${escapeHtml(t('slipTabBankroll'))}</button>
     </div>
     <div class="slip-drawer-body">${bodyHtml}</div>
   `;
@@ -3170,6 +4423,10 @@ function handleHashRoute() {
     if (leagueId) {
       openCompetitionPage(leagueId, false);
     }
+  } else if (h === '#featured') {
+    openFeaturedView(false);
+  } else if (h === '#settings') {
+    openSettingsView(false);
   } else if (h === '#competitions') {
     openCompetitionsDirectory(false);
   } else if (h === '#accuracy') {
@@ -3191,17 +4448,61 @@ function setCount(val) {
 }
 
 function setupEventListeners() {
-  document.getElementById('lang-toggle').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-lang]');
-    if (!btn) return;
-    setLanguage(btn.dataset.lang);
+  document.getElementById('settings-toggle-btn').addEventListener('click', () => {
+    openSettingsView(true);
+  });
+
+  document.getElementById('settings-container').addEventListener('click', (e) => {
+    if (e.target.closest('#settings-back-btn')) {
+      const target = state.returnFromSettings || 'home';
+      if (target === 'featured') openFeaturedView(true);
+      else if (target === 'competitions') openCompetitionsDirectory(true);
+      else if (target === 'accuracy') openAccuracyView(true);
+      else {
+        state.activeView = 'home';
+        if (window.location.hash) {
+          window.history.pushState(null, '', window.location.pathname + window.location.search);
+        }
+        syncMainViews();
+      }
+      return;
+    }
+    const langBtn = e.target.closest('button[data-lang]');
+    if (langBtn) {
+      setLanguage(langBtn.dataset.lang);
+    }
+  });
+
+  document.getElementById('settings-container').addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-settings-bookie]');
+    if (!cb) return;
+    const id = cb.dataset.settingsBookie;
+    if (cb.checked) {
+      state.enabledBookmakers.add(id);
+      state.settingsNotice = '';
+    } else if (state.enabledBookmakers.size <= 1) {
+      cb.checked = true;
+      state.settingsNotice = t('settingsCasinosMinWarn');
+      renderSettingsView();
+      return;
+    } else {
+      state.enabledBookmakers.delete(id);
+      state.settingsNotice = '';
+    }
+    persistPreferences();
+    renderSettingsView();
+    syncActiveSlipBookmaker();
+    if (state.slipDrawerOpen) renderSlipDrawer();
+    if (state.oddsMode === 'pt') generateAccumulator();
   });
 
   document.getElementById('main-nav').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-nav]');
     if (!btn) return;
     const nav = btn.dataset.nav;
-    if (nav === 'competitions') {
+    if (nav === 'featured') {
+      openFeaturedView(true);
+    } else if (nav === 'competitions') {
       if (state.competitionPage) {
         openCompetitionPage(state.competitionPage.leagueId, true);
       } else {
@@ -3398,6 +4699,79 @@ function setupEventListeners() {
     generateAccumulator();
   });
 
+  document.getElementById('target-mode-toggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-target-mode]');
+    if (!btn) return;
+    state.targetMode = btn.dataset.targetMode;
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    syncTargetModeUI();
+    generateAccumulator();
+  });
+
+  document.getElementById('target-odd-input').addEventListener('change', (e) => {
+    state.targetOdd = Math.min(500, Math.max(1.4, Number(e.target.value) || 4.0));
+    syncTargetModeUI();
+    generateAccumulator();
+  });
+
+  document.getElementById('target-odd-presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-target-odd]');
+    if (!btn) return;
+    state.targetOdd = Number(btn.dataset.targetOdd) || 4.0;
+    syncTargetModeUI();
+    generateAccumulator();
+  });
+
+  document.getElementById('odds-mode-filter').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-odds-mode]');
+    if (!btn) return;
+    state.oddsMode = btn.dataset.oddsMode;
+    document.querySelectorAll('#odds-mode-filter button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    generateAccumulator();
+  });
+
+  document.getElementById('max-per-league-toggle').addEventListener('click', (e) => {
+    state.maxPerLeague = !state.maxPerLeague;
+    e.currentTarget.classList.toggle('btn-primary', state.maxPerLeague);
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    generateAccumulator();
+  });
+
+  document.getElementById('exclude-cups-toggle').addEventListener('click', (e) => {
+    state.excludeCupsIntl = !state.excludeCupsIntl;
+    e.currentTarget.classList.toggle('btn-primary', state.excludeCupsIntl);
+    state.excludedIds = [];
+    state.seedOffset = 0;
+    generateAccumulator();
+  });
+
+  document.getElementById('favorites-only-toggle').addEventListener('click', (e) => {
+    state.favoritesOnly = !state.favoritesOnly;
+    e.currentTarget.classList.toggle('btn-primary', state.favoritesOnly);
+    renderFixtures();
+  });
+
+  document.getElementById('exclusions-bar').addEventListener('click', (e) => {
+    const unban = e.target.closest('[data-unban-team]');
+    if (unban) {
+      state.excludedTeams.delete(unban.dataset.unbanTeam);
+      persistPreferences();
+      renderExclusionsBar();
+      generateAccumulator();
+      return;
+    }
+    if (e.target.closest('#clear-exclusions-btn')) {
+      state.excludedTeams.clear();
+      persistPreferences();
+      renderExclusionsBar();
+      generateAccumulator();
+    }
+  });
+
   document.getElementById('staggered-toggle').addEventListener('click', (e) => {
     state.staggered = !state.staggered;
     e.currentTarget.classList.toggle('btn-primary', state.staggered);
@@ -3430,6 +4804,28 @@ function setupEventListeners() {
   });
 
   document.getElementById('acca-container').addEventListener('click', async (e) => {
+    const favBtn = e.target.closest('[data-fav-team]');
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFavoriteTeam(favBtn.dataset.favTeam);
+      renderAccumulator();
+      renderFixtures();
+      return;
+    }
+
+    const banBtn = e.target.closest('[data-ban-home]');
+    if (banBtn) {
+      e.stopPropagation();
+      const hId = banBtn.dataset.banHome;
+      const hName = banBtn.dataset.banHomeName;
+      if (hId) state.excludedTeams.set(hId, hName || hId);
+      state.lockedPicks.delete(banBtn.closest('[data-open-match]')?.dataset.openMatch);
+      persistPreferences();
+      renderExclusionsBar();
+      generateAccumulator();
+      return;
+    }
+
     const lockBtn = e.target.closest('[data-lock-leg]');
     if (lockBtn && state.accumulator) {
       e.stopPropagation();
@@ -3464,6 +4860,7 @@ function setupEventListeners() {
     }
 
     if (e.target.closest('#load-acca-slip-btn') && state.accumulator) {
+      state.slipBookmaker = '';
       state.slip = state.accumulator.picks.map((p) => ({
         eventId: p.eventId,
         leagueId: p.leagueId,
@@ -3473,9 +4870,13 @@ function setupEventListeners() {
         probPct: p.probPct,
         home: { name: p.home.name, shortName: p.home.shortName, logo: p.home.logo || null },
         away: { name: p.away.name, shortName: p.away.shortName, logo: p.away.logo || null },
+        homeParticipantId: p.home?.participantId || '',
+        awayParticipantId: p.away?.participantId || '',
         kickoffTs: p.kickoffTs,
+        quotesByBookie: extractQuotesMap(p.odds?.quotes),
         bookieOdd: '',
       }));
+      syncActiveSlipBookmaker();
       persistSlip();
       openSlipDrawer('active');
       return;
@@ -3485,6 +4886,10 @@ function setupEventListeners() {
       saveLegsToSavedSlips(
         state.accumulator.picks,
         `${t('accaTitle')} (${state.accumulator.actualCount} · ${getRiskLabel(state.accumulator.risk)})`,
+        {
+          stake: state.slipStake,
+          bookieOdd: state.accumulator.totalBookieOdd || null,
+        },
       );
       openSlipDrawer('saved');
       return;
@@ -3518,6 +4923,14 @@ function setupEventListeners() {
   });
 
   document.getElementById('fixtures-container').addEventListener('click', (e) => {
+    const favBtn = e.target.closest('[data-fav-team]');
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFavoriteTeam(favBtn.dataset.favTeam);
+      renderFixtures();
+      renderAccumulator();
+      return;
+    }
     const matchCard = e.target.closest('[data-open-match]');
     if (matchCard) {
       openMatchPage(matchCard.dataset.openMatch, matchCard.dataset.league);
@@ -3602,6 +5015,12 @@ function setupEventListeners() {
   });
 
   document.getElementById('team-page-container').addEventListener('click', (e) => {
+    const favBtn = e.target.closest('[data-fav-team]');
+    if (favBtn) {
+      toggleFavoriteTeam(favBtn.dataset.favTeam);
+      renderTeamPage();
+      return;
+    }
     if (e.target.closest('#team-back-btn')) {
       closeTeamPage(true);
       return;
@@ -3637,6 +5056,8 @@ function setupEventListeners() {
       if (fx) {
         const key = addMktBtn.dataset.addMarketSlip;
         const prob = Number(addMktBtn.dataset.marketProb);
+        const odd = Number(addMktBtn.dataset.marketOdd || 0);
+        const mpQuotes = state.matchPage.oddsState?.data?.byKey?.[key]?.quotes || fx.odds?.byKey?.[key]?.quotes || [];
         togglePickInSlip({
           eventId: fx.eventId,
           leagueId: fx.leagueId,
@@ -3646,8 +5067,16 @@ function setupEventListeners() {
           home: fx.home,
           away: fx.away,
           kickoffTs: fx.kickoffTs,
+          quotes: mpQuotes,
+          bookieOdd: odd > 1 ? odd : null,
         });
       }
+      return;
+    }
+    const mgroupBtn = e.target.closest('[data-mp-mgroup]');
+    if (mgroupBtn && state.matchPage) {
+      state.matchPage.marketGroup = mgroupBtn.dataset.mpMgroup;
+      renderMatchPage();
       return;
     }
     const openCompBtn = e.target.closest('[data-open-competition]');
@@ -3677,11 +5106,68 @@ function setupEventListeners() {
     if (tabBtn) {
       state.slipTab = tabBtn.dataset.slipTab;
       renderSlipDrawer();
+      if (state.slipTab === 'active') hydrateSlipBookieQuotes();
+      return;
+    }
+    const bookieBtn = e.target.closest('[data-select-slip-bookie]');
+    if (bookieBtn) {
+      applySlipBookmakerSelection(bookieBtn.dataset.selectSlipBookie);
+      renderSlipDrawer();
+      return;
+    }
+    const modeBtn = e.target.closest('[data-slip-mode]');
+    if (modeBtn) {
+      state.slipMode = modeBtn.dataset.slipMode;
+      renderSlipDrawer();
+      return;
+    }
+    const sysKBtn = e.target.closest('[data-slip-k]');
+    if (sysKBtn) {
+      state.slipSystemK = Number(sysKBtn.dataset.slipK) || 2;
+      renderSlipDrawer();
+      return;
+    }
+    if (e.target.closest('#slip-png-btn')) {
+      exportSlipAsPng(state.slip);
+      state.slipToast = t('slipExportPngDone');
+      renderSlipDrawer();
+      setTimeout(() => {
+        state.slipToast = '';
+        if (state.slipDrawerOpen) renderSlipDrawer();
+      }, 2000);
+      return;
+    }
+    if (e.target.closest('#bankroll-export-json-btn')) {
+      downloadTextFile(
+        `pitchedge-history-${Date.now()}.json`,
+        JSON.stringify({ savedSlips: state.savedSlips, bankroll: state.bankroll }, null, 2),
+        'application/json',
+      );
+      return;
+    }
+    if (e.target.closest('#bankroll-export-csv-btn')) {
+      const rows = ['id,name,createdAt,stake,odd,status,profit'];
+      for (const s of state.savedSlips) {
+        const info = getSlipSettlementInfo(s);
+        rows.push(
+          [
+            s.id,
+            `"${String(s.name || '').replace(/"/g, '""')}"`,
+            new Date(s.createdAt).toISOString(),
+            info.stake,
+            Number(info.odd).toFixed(2),
+            info.status,
+            info.profit.toFixed(2),
+          ].join(','),
+        );
+      }
+      downloadTextFile(`pitchedge-history-${Date.now()}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
       return;
     }
     const rmBtn = e.target.closest('[data-remove-slip-leg]');
     if (rmBtn) {
       state.slip = state.slip.filter((l) => l.eventId !== rmBtn.dataset.removeSlipLeg);
+      syncActiveSlipBookmaker();
       persistSlip();
       renderSlipDrawer();
       renderAccumulator();
@@ -3696,6 +5182,7 @@ function setupEventListeners() {
     }
     if (e.target.closest('#slip-clear-btn')) {
       state.slip = [];
+      state.slipBookmaker = '';
       state.slipBookieOdd = '';
       persistSlip();
       renderSlipDrawer();
@@ -3704,7 +5191,14 @@ function setupEventListeners() {
       return;
     }
     if (e.target.closest('#slip-save-btn')) {
-      saveLegsToSavedSlips(state.slip);
+      const legOddsComplete = state.slip.length > 0 && state.slip.every((l) => Number(l.bookieOdd) > 1);
+      const effOdd = legOddsComplete
+        ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+        : Number(state.slipBookieOdd);
+      saveLegsToSavedSlips(state.slip, null, {
+        stake: state.slipStake,
+        bookieOdd: effOdd > 1 ? effOdd : null,
+      });
       state.slipTab = 'saved';
       renderSlipDrawer();
       return;
@@ -3724,12 +5218,17 @@ function setupEventListeners() {
     }
     if (e.target.closest('#slip-copy-btn')) {
       const combined = state.slip.reduce((a, b) => a * b.prob, 1);
+      const legOddsComplete = state.slip.length > 0 && state.slip.every((l) => Number(l.bookieOdd) > 1);
+      const totalBookie = legOddsComplete
+        ? state.slip.reduce((acc, l) => acc * Number(l.bookieOdd), 1)
+        : Number(state.slipBookieOdd);
       const lines = [
         `PitchEdge · ${t('slipTitle')} (${state.slip.length})`,
         ...state.slip.map(
-          (l, i) => `${i + 1}. ${l.home.name} vs ${l.away.name} -> ${translateSelection(l.key, l, l.label)} (${l.probPct}% · @${formatFairOdd(l.prob)})`,
+          (l, i) =>
+            `${i + 1}. ${l.home.name} vs ${l.away.name} -> ${translateSelection(l.key, l, l.label)} (${l.probPct}%${Number(l.bookieOdd) > 1 ? ` · @${Number(l.bookieOdd).toFixed(2)}` : ''})`,
         ),
-        `${t('slipCombinedProb')}: ${(combined * 100).toFixed(2)}% · ${t('slipFairOdd')}: @${formatFairOdd(combined)}`,
+        `${t('slipCombinedProb')}: ${(combined * 100).toFixed(2)}%${Number.isFinite(totalBookie) && totalBookie > 1 ? ` · ${t('bookieOddShort')}: @${totalBookie.toFixed(2)}` : ''}`,
       ];
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
@@ -3764,6 +5263,7 @@ function setupEventListeners() {
       const legId = e.target.dataset.slipLegOdd;
       const leg = state.slip.find((l) => l.eventId === legId);
       if (leg) {
+        state.slipBookmaker = 'manual';
         leg.bookieOdd = e.target.value;
         persistSlip();
         updateSlipEvSection();
@@ -3778,6 +5278,37 @@ function setupEventListeners() {
     if (e.target.id === 'slip-stake-input') {
       state.slipStake = Math.max(1, Number(e.target.value) || 10);
       updateSlipEvSection();
+      return;
+    }
+    if (e.target.id === 'slip-bankroll-input') {
+      state.bankroll = Math.max(1, Number(e.target.value) || 100);
+      persistPreferences();
+      renderSlipDrawer();
+    }
+  });
+
+  document.getElementById('slip-drawer-content').addEventListener('change', async (e) => {
+    if (e.target.id === 'bankroll-import-file' && e.target.files?.[0]) {
+      try {
+        const text = await e.target.files[0].text();
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.savedSlips)) {
+          state.savedSlips = parsed.savedSlips;
+          if (Number(parsed.bankroll) > 0) state.bankroll = Number(parsed.bankroll);
+          persistSavedSlips();
+          persistPreferences();
+          state.slipToast = t('bankrollImportOk');
+        } else {
+          state.slipToast = t('bankrollImportErr');
+        }
+      } catch {
+        state.slipToast = t('bankrollImportErr');
+      }
+      renderSlipDrawer();
+      setTimeout(() => {
+        state.slipToast = '';
+        if (state.slipDrawerOpen) renderSlipDrawer();
+      }, 2200);
     }
   });
 
@@ -3787,6 +5318,8 @@ function setupEventListeners() {
 async function init() {
   setupEventListeners();
   syncCountUI();
+  syncTargetModeUI();
+  renderExclusionsBar();
   persistSlip();
   applyStaticTranslations();
 

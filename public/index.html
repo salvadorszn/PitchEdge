@@ -25,12 +25,13 @@
         </div>
         <div id="live-status" class="status-pill">
           <span class="dot"></span>
-          <span id="status-text" data-i18n="statusConnecting">A ligar ao Flashscore...</span>
+          <span id="status-text" data-i18n="statusConnecting">A carregar jogos...</span>
         </div>
       </div>
 
       <nav class="segmented main-nav" id="main-nav" aria-label="Main navigation">
         <button type="button" data-nav="home" class="active" data-i18n="navBuilder">Gerador</button>
+        <button type="button" data-nav="featured" data-i18n="navFeatured">Destaques</button>
         <button type="button" data-nav="competitions" data-i18n="navCompetitions">Competições</button>
         <button type="button" data-nav="accuracy" data-i18n="navAccuracy">Precisão</button>
       </nav>
@@ -45,10 +46,9 @@
           ↻ Atualizar
         </button>
 
-        <div class="segmented lang-toggle" id="lang-toggle" role="group" aria-label="Language">
-          <button type="button" data-lang="pt" class="active">Português</button>
-          <button type="button" data-lang="en">English</button>
-        </div>
+        <button id="settings-toggle-btn" type="button" class="btn btn-secondary" data-i18n="settingsBtnLabel">
+          ⚙️ Definições
+        </button>
       </div>
     </div>
   </header>
@@ -78,31 +78,57 @@
         </div>
 
         <div class="controls-grid">
-          <!-- Count Selector: 2 to 20 -->
+          <!-- Count / Target Odd Selector -->
           <div class="control-block">
             <div class="control-top">
-              <span class="control-label" data-i18n="countLabel">Quantidade de Jogos</span>
-              <div class="stepper">
+              <div class="segmented segmented-xs" id="target-mode-toggle">
+                <button type="button" data-target-mode="count" class="active" data-i18n="modeCount">Nº Jogos</button>
+                <button type="button" data-target-mode="target_odds" data-i18n="modeTargetOdd">Odd Alvo</button>
+              </div>
+              <div class="stepper" id="count-stepper-wrap">
                 <button type="button" id="count-dec" class="stepper-btn" aria-label="-">−</button>
                 <span id="count-display" class="count-badge mono">5</span>
                 <button type="button" id="count-inc" class="stepper-btn" aria-label="+">+</button>
               </div>
+              <div class="target-odd-input-wrap hidden" id="target-odd-input-wrap">
+                <span class="mono muted">@</span>
+                <input
+                  id="target-odd-input"
+                  type="number"
+                  min="1.4"
+                  max="500"
+                  step="0.25"
+                  value="4.00"
+                  class="target-odd-input mono"
+                />
+              </div>
             </div>
-            <input
-              id="count-slider"
-              type="range"
-              min="2"
-              max="20"
-              value="5"
-              class="range-input"
-            />
-            <div class="presets-row" id="count-presets">
-              <button type="button" data-count="2">2</button>
-              <button type="button" data-count="3">3</button>
-              <button type="button" data-count="5" class="active">5</button>
-              <button type="button" data-count="8">8</button>
-              <button type="button" data-count="12">12</button>
-              <button type="button" data-count="20">20</button>
+            <div id="count-controls-body">
+              <input
+                id="count-slider"
+                type="range"
+                min="2"
+                max="20"
+                value="5"
+                class="range-input"
+              />
+              <div class="presets-row" id="count-presets">
+                <button type="button" data-count="2">2</button>
+                <button type="button" data-count="3">3</button>
+                <button type="button" data-count="5" class="active">5</button>
+                <button type="button" data-count="8">8</button>
+                <button type="button" data-count="12">12</button>
+                <button type="button" data-count="20">20</button>
+              </div>
+            </div>
+            <div id="target-odd-controls-body" class="hidden">
+              <div class="presets-row" id="target-odd-presets">
+                <button type="button" data-target-odd="2.00">@2.00</button>
+                <button type="button" data-target-odd="3.00">@3.00</button>
+                <button type="button" data-target-odd="4.00" class="active">@4.00</button>
+                <button type="button" data-target-odd="8.00">@8.00</button>
+                <button type="button" data-target-odd="15.00">@15.00</button>
+              </div>
             </div>
           </div>
 
@@ -168,6 +194,9 @@
               <button type="button" data-focus="all" class="active" data-i18n="focusAll">Todos</button>
               <button type="button" data-focus="goals" data-i18n="focusGoals">Golos</button>
               <button type="button" data-focus="result" data-i18n="focusResult">Resultado</button>
+              <button type="button" data-focus="combos" data-i18n="focusCombos">Combos SGP</button>
+              <button type="button" data-focus="ht" data-i18n="focusHt">1ª Parte</button>
+              <button type="button" data-focus="ah" data-i18n="focusAh">Handicap</button>
             </div>
           </div>
 
@@ -181,12 +210,30 @@
           </div>
 
           <div class="smart-filter-group">
-            <span class="control-label" data-i18n="scheduleSpacingLabel">Horários</span>
-            <button type="button" id="staggered-toggle" class="btn smart-toggle-btn" data-i18n="staggeredBtn">
-              ⏱ Jogos Sem Sobreposição
-            </button>
+            <span class="control-label" data-i18n="oddsSourceLabel">Odds Ao Vivo</span>
+            <div class="segmented" id="odds-mode-filter">
+              <button type="button" data-odds-mode="off" class="active" data-i18n="oddsOff">Off</button>
+              <button type="button" data-odds-mode="pt" data-i18n="oddsPt">Betano/Betclic</button>
+              <button type="button" data-odds-mode="global" data-i18n="oddsGlobal">Global</button>
+            </div>
+          </div>
+
+          <div class="smart-filter-group smart-rules-group">
+            <span class="control-label" data-i18n="scheduleSpacingLabel">Regras & Horários</span>
+            <div class="rules-btn-row">
+              <button type="button" id="staggered-toggle" class="btn smart-toggle-btn" data-i18n="staggeredBtn">
+                ⏱ Sem Sobreposição
+              </button>
+              <button type="button" id="max-per-league-toggle" class="btn smart-toggle-btn" data-i18n="maxPerLeagueBtn">
+                🏆 Máx. 1/Liga
+              </button>
+              <button type="button" id="exclude-cups-toggle" class="btn smart-toggle-btn" data-i18n="excludeCupsBtn">
+                🚫 Sem Taças/Seleções
+              </button>
+            </div>
           </div>
         </div>
+        <div id="exclusions-bar" class="exclusions-bar hidden"></div>
 
         <div class="builder-actions">
           <button type="button" id="generate-btn" class="btn btn-primary btn-lg" data-i18n="generateBtn">
@@ -196,11 +243,6 @@
             ↻ Nova Combinação
           </button>
         </div>
-      </section>
-
-      <!-- Daily Statistical Highlights Strip -->
-      <section class="highlights-section hidden" id="highlights-section">
-        <div id="highlights-container"></div>
       </section>
 
       <!-- Generated Accumulator Output -->
@@ -217,19 +259,29 @@
             <h2 data-i18n="upcomingTitle">Jogos Disponíveis no Período</h2>
             <p class="muted" data-i18n="upcomingSub">Clique em qualquer jogo para ver últimos registos, H2H e classificação.</p>
           </div>
-          <input
-            id="team-search"
-            type="search"
-            class="search-input"
-            data-i18n-placeholder="searchPlaceholder"
-            placeholder="Pesquisar equipa..."
-          />
+          <div class="fixtures-header-tools">
+            <button type="button" id="favorites-only-toggle" class="btn smart-toggle-btn" data-i18n="favoritesOnlyBtn">
+              ★ Favoritos
+            </button>
+            <input
+              id="team-search"
+              type="search"
+              class="search-input"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Pesquisar equipa..."
+            />
+          </div>
         </div>
         <div id="fixtures-container" class="compact-fixtures-list">
           <div class="loading-box" data-i18n="loadingFixtures">A carregar jogos...</div>
         </div>
       </section>
     </div>
+
+    <!-- Featured Statistical Highlights View -->
+    <section id="featured-view" class="featured-view hidden">
+      <div id="highlights-container"></div>
+    </section>
 
     <!-- Competitions Explorer View -->
     <section id="competitions-view" class="competitions-view hidden">
@@ -239,6 +291,11 @@
     <!-- Model Accuracy & Backtest View -->
     <section id="accuracy-view" class="accuracy-view hidden">
       <div id="accuracy-container"></div>
+    </section>
+
+    <!-- Settings View -->
+    <section id="settings-view" class="settings-view hidden">
+      <div id="settings-container"></div>
     </section>
 
     <!-- Team Profile View -->

@@ -1,5 +1,5 @@
 import { LEAGUES, LEAGUE_BY_ID } from './leagues.mjs';
-import { fetchLeagueData, fetchMatchH2H } from './flashscore.mjs';
+import { fetchLeagueData, fetchMatchH2H, fetchEventOdds, fetchBatchOdds } from './flashscore.mjs';
 import {
   buildLeagueStats,
   predictFixture,
@@ -9,6 +9,8 @@ import {
   computeLeagueBacktest,
   aggregateBacktestReports,
   computeDailyHighlights,
+  computeTeamLastMatchMap,
+  computeFixtureContextTags,
 } from './analytics.mjs';
 
 const BACKTEST_TTL_MS = 5 * 60 * 1000;
@@ -176,6 +178,9 @@ export async function getFixturesWithPredictions({
 
   const { minTs, maxTs } = getWindowBounds(days);
   const { minTs: min7d, maxTs: max7d } = getWindowBounds(7);
+  const lastMatchMap = computeTeamLastMatchMap(
+    [...leagueEntries.values()].map((e) => e.data.results),
+  );
   const allFixtures = [];
   const errors = [];
 
@@ -193,33 +198,45 @@ export async function getFixturesWithPredictions({
         fixture,
         stats,
         league.isUefa || league.isCup ? domesticPool : null,
+        { lastMatchMap },
       );
+      const enrichedPred = {
+        xgHome: prediction.xgHome,
+        xgAway: prediction.xgAway,
+        xgTotal: prediction.xgTotal,
+        htXgHome: prediction.htXgHome,
+        htXgAway: prediction.htXgAway,
+        topScores: prediction.topScores,
+        probs: prediction.probs,
+        sampleQuality: prediction.sampleQuality,
+        restDays: prediction.restDays,
+        homeForm: prediction.homeStats?.form?.slice(0, 5) || [],
+        awayForm: prediction.awayStats?.form?.slice(0, 5) || [],
+        homeSummary: prediction.homeStats
+          ? {
+              rank: prediction.homeStats.rank,
+              overall: prediction.homeStats.overall,
+              home: prediction.homeStats.home,
+            }
+          : null,
+        awaySummary: prediction.awayStats
+          ? {
+              rank: prediction.awayStats.rank,
+              overall: prediction.awayStats.overall,
+              away: prediction.awayStats.away,
+            }
+          : null,
+      };
+      enrichedPred.contextTags = computeFixtureContextTags({
+        ...fixture,
+        prediction: enrichedPred,
+      });
+
       allFixtures.push({
         ...fixture,
-        prediction: {
-          xgHome: prediction.xgHome,
-          xgAway: prediction.xgAway,
-          xgTotal: prediction.xgTotal,
-          topScores: prediction.topScores,
-          probs: prediction.probs,
-          sampleQuality: prediction.sampleQuality,
-          homeForm: prediction.homeStats?.form?.slice(0, 5) || [],
-          awayForm: prediction.awayStats?.form?.slice(0, 5) || [],
-          homeSummary: prediction.homeStats
-            ? {
-                rank: prediction.homeStats.rank,
-                overall: prediction.homeStats.overall,
-                home: prediction.homeStats.home,
-              }
-            : null,
-          awaySummary: prediction.awayStats
-            ? {
-                rank: prediction.awayStats.rank,
-                overall: prediction.awayStats.overall,
-                away: prediction.awayStats.away,
-              }
-            : null,
-        },
+        isCup: Boolean(league.isCup),
+        isInternational: Boolean(league.isInternational),
+        prediction: enrichedPred,
       });
     }
   }
@@ -487,15 +504,29 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
     const days = searchParams.get('days') ?? '2';
     const count = Number(searchParams.get('count') || 5);
     const risk = searchParams.get('risk') || 'medium';
+    const targetMode = searchParams.get('targetMode') || 'count';
+    const targetOdd = Number(searchParams.get('targetOdd') || 4.0);
     const seedOffset = Math.max(0, Number(searchParams.get('seed') || 0));
     const marketFocus = searchParams.get('marketFocus') || 'all';
     const minQuality = searchParams.get('minQuality') || 'all';
     const staggered = searchParams.get('staggered') === '1';
-    const excludeParam = searchParams.get('exclude') || '';
-    const excludeEventIds = excludeParam
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const maxPerLeague = Number(searchParams.get('maxPerLeague') || 0) || null;
+    const excludeCupsIntl = searchParams.get('excludeCupsIntl') === '1';
+    const withOdds = searchParams.get('withOdds') === '1';
+    const oddsRegion = searchParams.get('oddsRegion') === 'global' ? 'global' : 'pt';
+    const minEdgeRaw = searchParams.get('minEdgePct');
+    const minEdgePct = minEdgeRaw !== null && minEdgeRaw !== '' ? Number(minEdgeRaw) : null;
+    const blendWeight = searchParams.get('blendWeight') !== null ? Number(searchParams.get('blendWeight')) : 0.35;
+
+    const splitCsv = (str) =>
+      (str || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    const excludeEventIds = splitCsv(searchParams.get('exclude'));
+    const excludeTeamIds = splitCsv(searchParams.get('excludeTeams'));
+    const excludeLeagueIds = splitCsv(searchParams.get('excludeLeagues'));
+    const allowedBookmakerIds = splitCsv(searchParams.get('bookmakers'));
 
     const result = await getFixturesWithPredictions({
       leagueId: league,
@@ -503,10 +534,36 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
       forceRefresh,
     });
 
+    if (withOdds && result.fixtures.length > 0) {
+      const oddsCandidates = result.fixtures
+        .filter((fx) => !excludeCupsIntl || (!fx.isCup && !fx.isInternational))
+        .slice(0, 28);
+      const oddsMap = await fetchBatchOdds(oddsCandidates, {
+        concurrency: 6,
+        forceRefresh,
+        region: oddsRegion,
+        allowedBookmakerIds: allowedBookmakerIds.length > 0 ? allowedBookmakerIds : null,
+      });
+      for (const fx of result.fixtures) {
+        const od = oddsMap.get(fx.eventId);
+        if (od?.available) {
+          fx.odds = od;
+        }
+      }
+    }
+
     const accumulator = buildMultiAccumulator(result.fixtures, {
       count,
       risk,
+      targetMode,
+      targetOdd,
       excludeEventIds,
+      excludeTeamIds,
+      excludeLeagueIds,
+      excludeCupsIntl,
+      maxPerLeague,
+      minEdgePct: Number.isFinite(minEdgePct) ? minEdgePct : null,
+      blendWeight: Number.isFinite(blendWeight) ? blendWeight : 0.35,
       seedOffset,
       marketFocus,
       minQuality,
@@ -526,6 +583,54 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
       },
       getCacheHeader(300),
     );
+  }
+
+  if (pathname === '/api/odds/batch' && req.method === 'GET') {
+    const rawEvents = searchParams.get('events') || '';
+    const region = searchParams.get('region') === 'global' ? 'global' : 'pt';
+    const allowedBookmakerIds = (searchParams.get('bookmakers') || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const items = rawEvents
+      .split(',')
+      .map((token) => token.trim())
+      .filter(Boolean)
+      .slice(0, 30)
+      .map((token) => {
+        const [eventId, homeParticipantId = '', awayParticipantId = ''] = token.split(':');
+        return { eventId, homeParticipantId, awayParticipantId };
+      })
+      .filter((it) => it.eventId);
+
+    const oddsMap = await fetchBatchOdds(items, {
+      concurrency: 6,
+      forceRefresh,
+      region,
+      allowedBookmakerIds: allowedBookmakerIds.length > 0 ? allowedBookmakerIds : null,
+    });
+    const odds = {};
+    for (const [id, val] of oddsMap.entries()) {
+      odds[id] = val;
+    }
+    return sendJson(res, 200, { region, odds, fetchedAt: Date.now() }, getCacheHeader(300));
+  }
+
+  if (pathname.startsWith('/api/odds/') && req.method === 'GET') {
+    const eventId = decodeURIComponent(pathname.slice('/api/odds/'.length));
+    const homePid = searchParams.get('homePid') || '';
+    const awayPid = searchParams.get('awayPid') || '';
+    const region = searchParams.get('region') === 'global' ? 'global' : 'pt';
+    const allowedBookmakerIds = (searchParams.get('bookmakers') || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const odds = await fetchEventOdds(eventId, homePid, awayPid, {
+      forceRefresh,
+      region,
+      allowedBookmakerIds: allowedBookmakerIds.length > 0 ? allowedBookmakerIds : null,
+    });
+    return sendJson(res, 200, { eventId, region, odds }, getCacheHeader(300));
   }
 
   if (pathname === '/api/backtest' && req.method === 'GET') {
@@ -579,12 +684,20 @@ export async function handleApi(req, res, urlObj, { cdnCache = false } = {}) {
         };
       }
       const outcome = it.key
-        ? evaluateMarketOutcome(it.key, match.score.home, match.score.away)
+        ? evaluateMarketOutcome(it.key, match.score.home, match.score.away, {
+            homeHt: match.score.homeHt,
+            awayHt: match.score.awayHt,
+          })
         : null;
       return {
         ...it,
         status: outcome || 'finished',
-        score: { home: match.score.home, away: match.score.away },
+        score: {
+          home: match.score.home,
+          away: match.score.away,
+          homeHt: match.score.homeHt ?? null,
+          awayHt: match.score.awayHt ?? null,
+        },
       };
     });
 
